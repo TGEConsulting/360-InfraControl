@@ -8,7 +8,7 @@ import { ImportModal } from './ImportModal';
 const NAV = [
   ['Operación', [
     ['dashboard', 'Dashboard', 'M3 3h7v9H3zM14 3h7v5h-7zM14 12h7v9h-7zM3 16h7v5H3z'],
-    ['plan', 'Plan de Infraestructura', 'M9 4H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2h-3M8 2h8v4H8zM8 11h8M8 15h6'],
+    ['plan', 'Plan de Infraestructura', 'M9 4H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2h-3M8 11h8M8 15h6M9 2h6a1 1 0 0 1 1 1v2a1 1 0 0 1-1 1H9a1 1 0 0 1-1-1V3a1 1 0 0 1 1-1z'],
     ['kanban', 'Tablero Kanban', 'M3 4h5v16H3zM10 4h5v10h-5zM17 4h4v13h-4z'],
     ['tickets', 'Tickets', 'M3 8a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v2a2 2 0 0 0 0 4v2a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-2a2 2 0 0 0 0-4zM13 6v12'],
     ['orden', 'Órdenes de Trabajo', 'M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18v3h3l6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2-2z'],

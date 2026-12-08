@@ -171,16 +171,71 @@ export function Plan({ R, view, filter, setFilter, openTicket, go, openImport })
 
 // ───────── Kanban
 const COLS = [['Abierto', 'var(--color-neutral-500)'], ['En proceso', 'var(--color-accent)'], ['Pendiente verificación', 'var(--warn)'], ['Cerrado', 'var(--ok)']];
+
+// Tarjeta del Kanban: arrastre con ratón (HTML5 DnD) y con dedo (pulsación larga + mover).
+function KCard({ c, drag, board, setStatus, openTicket }) {
+  const ref = React.useRef(null);
+  const [ghost, setGhost] = React.useState(null);
+  const st = React.useRef({ timer: null, on: false, x0: 0, y0: 0, col: null, moved: false });
+  const colAt = (x, y) => { const el = document.elementFromPoint(x, y); return el ? el.closest('.ic-kcol') : null; };
+  const mark = (col) => { document.querySelectorAll('.ic-kcol.ic-over').forEach((n) => { if (n !== col) n.classList.remove('ic-over'); }); if (col) col.classList.add('ic-over'); };
+  React.useEffect(() => {
+    const el = ref.current; if (!el) return undefined;
+    const s = st.current;
+    const start = (e) => {
+      const t = e.touches[0]; s.x0 = t.clientX; s.y0 = t.clientY; s.on = false; s.moved = false;
+      clearTimeout(s.timer);
+      s.timer = setTimeout(() => { s.on = true; if (navigator.vibrate) navigator.vibrate(15); setGhost({ x: s.x0, y: s.y0 }); }, 320);
+    };
+    const move = (e) => {
+      const t = e.touches[0];
+      if (!s.on) { if (Math.hypot(t.clientX - s.x0, t.clientY - s.y0) > 10) clearTimeout(s.timer); return; }
+      e.preventDefault(); s.moved = true;
+      setGhost({ x: t.clientX, y: t.clientY });
+      const b = board.current;
+      if (b) { const r = b.getBoundingClientRect(); if (t.clientX > r.right - 48) b.scrollLeft += 14; else if (t.clientX < r.left + 48) b.scrollLeft -= 14; }
+      s.col = colAt(t.clientX, t.clientY); mark(s.col);
+    };
+    const end = (e) => {
+      clearTimeout(s.timer);
+      if (!s.on) return;
+      e.preventDefault(); // evita el click sintético que abriría el detalle
+      const t = e.changedTouches[0]; const col = colAt(t.clientX, t.clientY) || s.col;
+      s.on = false; setGhost(null); mark(null);
+      const to = col && col.getAttribute('data-col');
+      if (to && to !== c.estatus) setStatus(c.id, to, `Movido a "${to}"`);
+    };
+    const cancel = () => { clearTimeout(s.timer); s.on = false; setGhost(null); mark(null); };
+    el.addEventListener('touchstart', start, { passive: true });
+    el.addEventListener('touchmove', move, { passive: false });
+    el.addEventListener('touchend', end, { passive: false });
+    el.addEventListener('touchcancel', cancel);
+    return () => { clearTimeout(s.timer); el.removeEventListener('touchstart', start); el.removeEventListener('touchmove', move); el.removeEventListener('touchend', end); el.removeEventListener('touchcancel', cancel); };
+  }, [c.id, c.estatus, setStatus, board]);
+  return (
+    <>
+      <div ref={ref} style={{ opacity: ghost ? 0.4 : 1, WebkitTouchCallout: 'none', userSelect: 'none', WebkitUserSelect: 'none' }} onContextMenu={(e) => e.preventDefault()}>
+        <Card className="ic-lift" draggable onDragStart={() => { drag.current = c.id; }} {...clickable(() => openTicket(c.id))} aria-label={'Abrir ' + c.id} style={{ gap: 8, padding: 12, cursor: 'grab', background: 'var(--color-bg)' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}><span style={{ fontFamily: 'var(--font-heading)', fontWeight: 600, fontSize: 12, color: 'var(--color-accent-text)' }}>{c.id}</span><span className="tag" style={prioStyle(c.prio)}>{c.prio}</span></div>
+          <div style={{ fontSize: 12.5, lineHeight: 1.4, display: '-webkit-box', WebkitLineClamp: 3, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>{c.desc}</div>
+          <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12, color: mix(72), borderTop: '1px solid var(--color-divider)', paddingTop: 8 }}><span>{c.area}</span><span>{c.ejecutor}</span></div>
+        </Card>
+      </div>
+      {ghost && <div style={{ position: 'fixed', left: ghost.x, top: ghost.y, transform: 'translate(-50%,-120%)', zIndex: 90, pointerEvents: 'none', background: 'var(--color-accent-text)', color: 'var(--color-bg)', padding: '6px 12px', fontFamily: 'var(--font-heading)', fontWeight: 600, boxShadow: 'var(--shadow-lg)' }}>{c.id}</div>}
+    </>
+  );
+}
 export function Kanban({ R, openTicket, setStatus }) {
   const drag = React.useRef(null);
+  const board = React.useRef(null);
   return (
     <section className="ic-screen" style={{ padding: '24px 28px 40px' }}>
-      <PageHead title="Tablero Kanban de Hallazgos" sub="Arrastra una tarjeta a otra columna para cambiar su estatus — el cambio se guarda y actualiza el Dashboard e Indicadores" />
-      <div className="ic-scroll" style={{ display: 'flex', gap: 14, overflowX: 'auto', paddingBottom: 8, alignItems: 'flex-start' }}>
+      <PageHead title="Tablero Kanban de Hallazgos" sub="Arrastra una tarjeta (con el dedo: mantenla pulsada) a otra columna para cambiar su estatus — el cambio se guarda y actualiza el Dashboard e Indicadores" />
+      <div ref={board} className="ic-scroll" style={{ display: 'flex', gap: 14, overflowX: 'auto', paddingBottom: 8, alignItems: 'flex-start' }}>
         {COLS.map(([title, color]) => {
           const cards = R.filter((t) => t.estatus === title);
           return (
-            <div key={title} className="ic-kcol" style={{ width: 290, flex: 'none', display: 'flex', flexDirection: 'column', gap: 10, minHeight: 160, padding: 8 }}
+            <div key={title} data-col={title} className="ic-kcol" style={{ width: 290, flex: 'none', display: 'flex', flexDirection: 'column', gap: 10, minHeight: 160, padding: 8 }}
               onDragOver={(e) => e.preventDefault()}
               onDragEnter={(e) => { e.preventDefault(); e.currentTarget.classList.add('ic-over'); }}
               onDragLeave={(e) => { if (!e.currentTarget.contains(e.relatedTarget)) e.currentTarget.classList.remove('ic-over'); }}
@@ -191,11 +246,7 @@ export function Kanban({ R, openTicket, setStatus }) {
               </div>
               <div style={{ display: 'flex', flexDirection: 'column', gap: 10, flex: 1 }}>
                 {cards.map((c) => (
-                  <Card key={c.id} className="ic-lift" draggable onDragStart={() => { drag.current = c.id; }} {...clickable(() => openTicket(c.id))} aria-label={'Abrir ' + c.id} style={{ gap: 8, padding: 12, cursor: 'grab', background: 'var(--color-bg)' }}>
-                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}><span style={{ fontFamily: 'var(--font-heading)', fontWeight: 600, fontSize: 12, color: 'var(--color-accent-text)' }}>{c.id}</span><span className="tag" style={prioStyle(c.prio)}>{c.prio}</span></div>
-                    <div style={{ fontSize: 12.5, lineHeight: 1.4, display: '-webkit-box', WebkitLineClamp: 3, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>{c.desc}</div>
-                    <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12, color: mix(72), borderTop: '1px solid var(--color-divider)', paddingTop: 8 }}><span>{c.area}</span><span>{c.ejecutor}</span></div>
-                  </Card>
+                  <KCard key={c.id} c={c} drag={drag} board={board} setStatus={setStatus} openTicket={openTicket} />
                 ))}
               </div>
             </div>
