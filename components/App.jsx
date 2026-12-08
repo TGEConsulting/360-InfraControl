@@ -1,6 +1,6 @@
 'use client';
 import React from 'react';
-import { Icon, Corners, mix } from './ui';
+import { Icon, Corners, mix, Dialog } from './ui';
 import { Dashboard, Plan, Kanban, Tickets, Indicadores, Contratistas } from './screens';
 import { Detalle, Orden, Nuevo, otOf } from './screens2';
 import { ImportModal } from './ImportModal';
@@ -19,7 +19,7 @@ const NAV = [
   ]],
 ];
 const CRUMB = { dashboard: 'Dashboard', plan: 'Plan de Infraestructura', kanban: 'Tablero Kanban', tickets: 'Tickets', nuevo: 'Nuevo Hallazgo', indicadores: 'Indicadores', contratistas: 'Contratistas PIE' };
-const sectionLabel = { fontSize: 9.5, letterSpacing: '.12em', textTransform: 'uppercase', color: mix(42) };
+const sectionLabel = { fontSize: 11, letterSpacing: '.12em', textTransform: 'uppercase', color: mix(72) };
 const navBase = { display: 'flex', alignItems: 'center', gap: 11, padding: '9px 16px', fontFamily: 'var(--font-heading)', fontWeight: 600, fontSize: 14.5, letterSpacing: '.01em', cursor: 'pointer', borderLeft: '2px solid transparent', background: 'none', border: 0, borderLeftWidth: 2, borderLeftStyle: 'solid', width: '100%', textAlign: 'left' };
 
 async function api(path, opts) {
@@ -36,6 +36,7 @@ export default function App() {
   const [filter, setFilter] = React.useState('todos');
   const [query, setQuery] = React.useState('');
   const [importOpen, setImportOpen] = React.useState(false);
+  const [dlg, setDlg] = React.useState(null);
   const [toast, setToast] = React.useState('');
   const [error, setError] = React.useState('');
   const timer = React.useRef(null);
@@ -45,7 +46,7 @@ export default function App() {
   React.useEffect(() => { try { const t = localStorage.getItem('ic360-theme'); if (t) setTheme(t); } catch {} }, []);
 
   if (error) return <div style={{ padding: 40 }}>No se pudo cargar la base de datos: {error}</div>;
-  if (!R) return <div style={{ padding: 40, color: mix(60) }}>Cargando InfraControl 360…</div>;
+  if (!R) return <div style={{ padding: 40, color: mix(72) }}>Cargando InfraControl 360…</div>;
 
   const go = (r) => setRoute(r);
   const selR = R.find((x) => x.id === selId) || R[0];
@@ -68,7 +69,8 @@ export default function App() {
     toggleCheck: (id, i) => { const r = R.find((x) => x.id === id); patch(id, { checklist: r.checklist.map((c, k) => (k === i ? { ...c, done: !c.done } : c)) }); },
     setPrio: (id, prio) => patch(id, { prio }, 'Prioridad actualizada a ' + prio),
     addComment: (id, text) => { const r = R.find((x) => x.id === id); patch(id, { comments: [...r.comments, { text, user: 'Jefe de Mantenimiento', time: 'ahora' }] }); },
-    reject: (id) => { const m = window.prompt('Motivo de rechazo de la validación:'); if (m && m.trim()) patch(id, { estatus: 'En proceso', validacion: { estado: 'Rechazada', motivo: m.trim() } }, 'Validación rechazada — OT regresada a En ejecución'); },
+    reject: (id) => setDlg({ kind: 'reject', id }),
+    doReject: (id, m) => { if (m && m.trim()) patch(id, { estatus: 'En proceso', validacion: { estado: 'Rechazada', motivo: m.trim() } }, 'Validación rechazada — OT regresada a En ejecución'); },
   };
   const create = async (h) => {
     try { const [rec] = await api('/api/hallazgos', { method: 'POST', body: JSON.stringify({ hallazgo: h }) }); setR((rs) => [...rs, rec]); setSelId(rec.id); setRoute('detalle'); flash('Hallazgo creado — Ticket y Orden de Trabajo generados'); }
@@ -78,7 +80,7 @@ export default function App() {
     try { const out = await api('/api/hallazgos', { method: 'POST', body: JSON.stringify({ hallazgos: rows }) }); setR((rs) => [...rs, ...out]); setImportOpen(false); flash(out.length + ' hallazgos importados con folio consecutivo del sistema'); }
     catch (e) { flash('No se pudo importar: ' + e.message); }
   };
-  const reset = async () => { if (!window.confirm('¿Restablecer los datos a los 7 hallazgos originales? Se borrarán los hallazgos agregados.')) return; try { setR(await api('/api/hallazgos', { method: 'DELETE' })); setRoute('dashboard'); flash('Datos restablecidos a los 7 hallazgos originales'); } catch (e) { flash(e.message); } };
+  const reset = async () => { setDlg(null); try { setR(await api('/api/hallazgos', { method: 'DELETE' })); setRoute('dashboard'); flash('Datos restablecidos a los 7 hallazgos originales'); } catch (e) { flash(e.message); } };
   const toggleTheme = () => setTheme((t) => { const n = t === 'dark' ? 'light' : 'dark'; try { localStorage.setItem('ic360-theme', n); } catch {} return n; });
 
   const q = query.toLowerCase();
@@ -95,11 +97,11 @@ export default function App() {
       <aside style={{ width: 250, flex: 'none', background: 'var(--ic-sidebar)', borderRight: '1px solid var(--color-divider)', display: 'flex', flexDirection: 'column', position: 'sticky', top: 0, height: '100vh' }}>
         <div style={{ padding: '18px 16px 14px', borderBottom: '1px solid var(--color-divider)', display: 'flex', alignItems: 'center', gap: 11 }}>
           <div className="blueprint" style={{ width: 34, height: 34, display: 'grid', placeItems: 'center', flex: 'none' }}>
-            <Corners /><Icon d="M3 21h18M5 21V7l7-4 7 4v14M9 21v-5h6v5M9 11h.01M15 11h.01" size={19} style={{ color: 'var(--color-accent)' }} />
+            <Corners /><Icon d="M3 21h18M5 21V7l7-4 7 4v14M9 21v-5h6v5M9 11h.01M15 11h.01" size={19} style={{ color: 'var(--color-accent-text)' }} />
           </div>
           <div style={{ lineHeight: 1.1 }}>
             <div style={{ fontFamily: 'var(--font-heading)', fontWeight: 600, fontSize: 16, letterSpacing: '.01em' }}>InfraControl 360</div>
-            <div style={{ fontSize: 10, letterSpacing: '.06em', textTransform: 'uppercase', color: mix(52) }}>Lácteos La Quinta</div>
+            <div style={{ fontSize: 11, letterSpacing: '.06em', textTransform: 'uppercase', color: mix(72) }}>Lácteos La Quinta</div>
           </div>
         </div>
         <nav className="ic-scroll" style={{ flex: 1, overflowY: 'auto', padding: '10px 0', display: 'flex', flexDirection: 'column', gap: 1 }}>
@@ -113,26 +115,26 @@ export default function App() {
             })}
           </React.Fragment>))}
           <div style={{ ...sectionLabel, padding: '12px 16px 4px' }}>Sistema</div>
-          <button className="ic-hover" onClick={reset} style={{ ...navBase, color: mix(62) }}><Icon d="M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5" size={17} sw={1.5} /><span>Restablecer datos</span></button>
+          <button className="ic-hover" onClick={() => setDlg({ kind: 'reset' })} style={{ ...navBase, color: mix(72) }}><Icon d="M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5" size={17} sw={1.5} /><span>Restablecer datos</span></button>
         </nav>
         <div style={{ padding: '12px 16px', borderTop: '1px solid var(--color-divider)', display: 'flex', alignItems: 'center', gap: 10 }}>
           <div style={{ width: 32, height: 32, borderRadius: '50%', background: 'var(--color-accent)', color: 'var(--color-bg)', display: 'grid', placeItems: 'center', fontFamily: 'var(--font-heading)', fontWeight: 600, fontSize: 13, flex: 'none' }}>JM</div>
           <div style={{ lineHeight: 1.15, minWidth: 0 }}>
             <div style={{ fontSize: 13, fontWeight: 500, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>Jefe de Mantenimiento</div>
-            <div style={{ fontSize: 10.5, color: mix(52) }}>PR-MAN-21 · Rev. 01</div>
+            <div style={{ fontSize: 12, color: mix(72) }}>PR-MAN-21 · Rev. 01</div>
           </div>
         </div>
       </aside>
 
       <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column' }}>
         <header style={{ position: 'sticky', top: 0, zIndex: 20, background: 'color-mix(in srgb,var(--color-bg) 90%,transparent)', backdropFilter: 'blur(8px)', borderBottom: '1px solid var(--color-divider)', display: 'flex', alignItems: 'center', gap: 16, padding: '11px 24px' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 13, color: mix(60) }}>
+          <div className="ic-crumb" style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 13, color: mix(72) }}>
             <span style={{ fontFamily: 'var(--font-heading)', fontWeight: 600 }}>InfraControl</span><span style={{ opacity: 0.5 }}>/</span>
             <span style={{ color: 'var(--color-text)', fontFamily: 'var(--font-heading)', fontWeight: 600 }}>{crumb}</span>
           </div>
-          <div style={{ flex: 1, maxWidth: 420, marginLeft: 8 }}>
+          <div className="ic-search" style={{ flex: 1, maxWidth: 420, marginLeft: 8 }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 8, background: 'var(--color-surface)', border: '1px solid var(--color-divider)', padding: '6px 11px' }}>
-              <Icon d="M21 21l-4.3-4.3M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14z" style={{ color: mix(50), flex: 'none' }} />
+              <Icon d="M21 21l-4.3-4.3M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14z" style={{ color: mix(72), flex: 'none' }} />
               <input aria-label="Buscar" placeholder="Buscar ticket, área, equipo, norma…" value={query} onChange={(e) => setQuery(e.target.value)} onFocus={() => { if (!['plan', 'tickets'].includes(route)) go('plan'); }} style={{ border: 0, background: 'transparent', outline: 'none', font: 'inherit', fontSize: 13, color: 'var(--color-text)', width: '100%' }} />
             </div>
           </div>
@@ -153,6 +155,8 @@ export default function App() {
           {route === 'nuevo' && <Nuevo go={go} onCreate={create} />}
           {route === 'indicadores' && <Indicadores R={R} />}
           {route === 'contratistas' && <Contratistas R={R} />}
+          {dlg?.kind === 'reset' && <Dialog title="Restablecer datos" onCancel={() => setDlg(null)} onOk={reset} okLabel="Restablecer"><p style={{ margin: 0, fontSize: 14 }}>¿Restablecer los datos a los 7 hallazgos originales? Se borrarán los hallazgos agregados.</p></Dialog>}
+          {dlg?.kind === 'reject' && <Dialog title="Rechazar validación" onCancel={() => setDlg(null)} onOk={() => { actions.doReject(dlg.id, dlg.text); setDlg(null); }} okLabel="Rechazar" okDisabled={!dlg.text?.trim()}><label className="field" style={{ fontSize: 13 }}>Motivo de rechazo de la validación<textarea className="input" autoFocus rows={3} value={dlg.text || ''} onChange={(e) => setDlg({ ...dlg, text: e.target.value })} /></label></Dialog>}
           {importOpen && <ImportModal nextNum={nextNum} onClose={() => setImportOpen(false)} onImport={doImport} flash={flash} />}
           {toast && (
             <div role="status" className="ic-screen" style={{ position: 'fixed', bottom: 24, right: 24, zIndex: 60, background: 'var(--color-accent-700)', color: '#fff', padding: '12px 18px', boxShadow: 'var(--shadow-lg)', display: 'flex', alignItems: 'center', gap: 10, fontSize: 13.5, fontFamily: 'var(--font-heading)', fontWeight: 600, maxWidth: 380 }}>

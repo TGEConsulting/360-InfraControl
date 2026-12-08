@@ -68,8 +68,8 @@ export function ImportModal({ nextNum, onClose, onImport, flash }) {
             <div>
               <button className="blueprint ic-hover" onClick={() => input.current.click()} style={{ width: '100%', borderStyle: 'dashed', padding: 38, display: 'grid', placeItems: 'center', textAlign: 'center', cursor: 'pointer', background: 'transparent', color: 'inherit', font: 'inherit' }}>
                 <Corners />
-                <div style={{ color: mix(60) }}>
-                  <Icon d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3" size={38} sw={1.3} style={{ margin: '0 auto 10px', color: 'var(--color-accent)' }} />
+                <div style={{ color: mix(72) }}>
+                  <Icon d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3" size={38} sw={1.3} style={{ margin: '0 auto 10px', color: 'var(--color-accent-text)' }} />
                   <div style={{ fontSize: 15, fontFamily: 'var(--font-heading)', fontWeight: 600, color: 'var(--color-text)' }}>Haz clic para seleccionar tu archivo .xlsx</div>
                   <div style={{ fontSize: 12.5, marginTop: 4 }}>Se leerá y mapeará contra las columnas del formato F02</div>
                 </div>
@@ -84,8 +84,8 @@ export function ImportModal({ nextNum, onClose, onImport, flash }) {
             <div>
               <div className="blueprint" style={{ padding: '12px 14px', display: 'flex', alignItems: 'center', gap: 12, background: 'color-mix(in srgb,var(--color-accent) 8%,transparent)' }}>
                 <Corners />
-                <Icon d="M14 3v4a1 1 0 0 0 1 1h4M17 21H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h7l5 5v11a2 2 0 0 1-2 2z" size={20} style={{ color: 'var(--color-accent)' }} />
-                <div style={{ flex: 1, fontSize: 13 }}><strong>{fileName}</strong> — se detectaron <strong>{rows.length}</strong> filas válidas. El sistema asignará folio consecutivo a partir de <strong style={{ color: 'var(--color-accent)' }}>HAL-2026-{pad(nextNum + 1)}</strong>.</div>
+                <Icon d="M14 3v4a1 1 0 0 0 1 1h4M17 21H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h7l5 5v11a2 2 0 0 1-2 2z" size={20} style={{ color: 'var(--color-accent-text)' }} />
+                <div style={{ flex: 1, fontSize: 13 }}><strong>{fileName}</strong> — se detectaron <strong>{rows.length}</strong> filas válidas. El sistema asignará folio consecutivo a partir de <strong style={{ color: 'var(--color-accent-text)' }}>HAL-2026-{pad(nextNum + 1)}</strong>.</div>
               </div>
               <div style={{ marginTop: 16 }}>
                 <Kicker>Mapeo de columnas · Excel → sistema</Kicker>
@@ -93,14 +93,14 @@ export function ImportModal({ nextNum, onClose, onImport, flash }) {
                   {IMPORT_MAP.map((m) => (
                     <div key={m.excel} style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 12, padding: '3px 0', borderBottom: `1px solid ${mix(6)}` }}>
                       <span style={{ width: 7, height: 7, borderRadius: '50%', flex: 'none', background: m.ok ? 'var(--ok)' : mix(30) }} />
-                      <span style={{ flex: 1, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', color: mix(70) }}>{m.excel}</span>
-                      <Icon d="M5 12h14M13 6l6 6-6 6" size={12} sw={1.7} style={{ flex: 'none', color: mix(40) }} />
+                      <span style={{ flex: 1, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', color: mix(72) }}>{m.excel}</span>
+                      <Icon d="M5 12h14M13 6l6 6-6 6" size={12} sw={1.7} style={{ flex: 'none', color: mix(72) }} />
                       <span style={{ flex: 1, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', textAlign: 'right', color: m.ok ? undefined : mix(45) }}>{m.sistema}</span>
                     </div>
                   ))}
                   <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 12, padding: '3px 0', gridColumn: '1/-1', background: 'color-mix(in srgb,var(--color-accent) 8%,transparent)' }}>
                     <span style={{ width: 7, height: 7, borderRadius: '50%', flex: 'none', background: 'var(--color-accent)' }} />
-                    <span style={{ flex: 1, color: mix(70) }}>Folio</span>
+                    <span style={{ flex: 1, color: mix(72) }}>Folio</span>
                     <span style={{ flex: 1, textAlign: 'right', color: 'var(--color-accent-700)', fontWeight: 600 }}>Generado por el sistema (consecutivo)</span>
                   </div>
                 </div>
@@ -115,9 +115,9 @@ export function ImportModal({ nextNum, onClose, onImport, flash }) {
                       <tbody>
                         {rows.map((p, i) => (
                           <tr key={i}>
-                            <td style={{ fontFamily: 'var(--font-heading)', fontWeight: 600, whiteSpace: 'nowrap', color: 'var(--color-accent)', background: 'color-mix(in srgb,var(--color-accent) 7%,transparent)' }}>INF-2026-{pad(nextNum + i + 1)}</td>
-                            <td style={{ whiteSpace: 'nowrap', color: mix(65) }}>{p.fecha}</td>
-                            <td style={{ whiteSpace: 'nowrap' }}><div>{p.area}</div><div style={{ fontSize: 11, color: subtle }}>{p.edificio}</div></td>
+                            <td style={{ fontFamily: 'var(--font-heading)', fontWeight: 600, whiteSpace: 'nowrap', color: 'var(--color-accent-text)', background: 'color-mix(in srgb,var(--color-accent) 7%,transparent)' }}>INF-2026-{pad(nextNum + i + 1)}</td>
+                            <td style={{ whiteSpace: 'nowrap', color: mix(72) }}>{p.fecha}</td>
+                            <td style={{ whiteSpace: 'nowrap' }}><div>{p.area}</div><div style={{ fontSize: 12, color: subtle }}>{p.edificio}</div></td>
                             <td style={{ whiteSpace: 'nowrap' }}>{p.categoria}</td>
                             <td style={{ fontSize: 12.5, color: mix(80), maxWidth: 320 }}><div style={{ display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>{p.desc}</div></td>
                             <td><span className="tag" style={prioStyle(p.prio)}>{p.prio}</span></td>
@@ -132,7 +132,7 @@ export function ImportModal({ nextNum, onClose, onImport, flash }) {
           )}
         </div>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10, padding: '14px 20px', borderTop: '1px solid var(--color-divider)' }}>
-          <span style={{ fontSize: 12, color: mix(50) }}>Cada fila importada crea Ticket y OT automáticamente (§Automatización)</span>
+          <span style={{ fontSize: 12, color: mix(72) }}>Cada fila importada crea Ticket y OT automáticamente (§Automatización)</span>
           <div style={{ display: 'flex', gap: 10 }}>
             <button className="btn btn-secondary" onClick={onClose}>Cancelar</button>
             {rows && <button className="btn btn-primary" disabled={busy} onClick={doImport}><Icon d="M20 6 9 17l-5-5" sw={1.8} />Importar {rows.length} hallazgos</button>}

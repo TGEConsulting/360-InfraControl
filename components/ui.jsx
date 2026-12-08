@@ -19,7 +19,7 @@ export const PageHead = ({ title, sub, children }) => (
   <div style={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', gap: 16, marginBottom: 16, flexWrap: 'wrap' }}>
     <div>
       <h2 style={{ margin: 0 }}>{title}</h2>
-      {sub && <p style={{ margin: '4px 0 0', fontSize: 13, color: mix(60) }}>{sub}</p>}
+      {sub && <p style={{ margin: '4px 0 0', fontSize: 13, color: mix(72) }}>{sub}</p>}
     </div>
     {children}
   </div>
@@ -45,8 +45,8 @@ export const Timeline = ({ items }) => (
         </div>
         <div style={{ paddingBottom: 16 }}>
           <div style={{ fontSize: 13, fontFamily: 'var(--font-heading)', fontWeight: 600 }}>{e.action}</div>
-          <div style={{ fontSize: 12, color: mix(70), marginTop: 2 }}>{e.note}</div>
-          <div style={{ fontSize: 10.5, color: mix(48), marginTop: 3 }}>{e.time} · {e.user}</div>
+          <div style={{ fontSize: 12, color: mix(72), marginTop: 2 }}>{e.note}</div>
+          <div style={{ fontSize: 12, color: mix(72), marginTop: 3 }}>{e.time} · {e.user}</div>
         </div>
       </div>
     ))}
@@ -63,4 +63,27 @@ export const statusStyle = (s) => {
   if (s === 'En proceso') return { background: 'var(--color-accent-100)', color: 'var(--color-accent-800)', border: '1px solid color-mix(in srgb,var(--color-accent) 30%,transparent)' };
   if (s === 'Pendiente verificación') return { background: 'var(--warn-bg)', color: 'var(--warn)', border: '1px solid color-mix(in srgb,var(--warn) 30%,transparent)' };
   return { background: 'var(--color-neutral-100)', color: 'var(--color-neutral-800)', border: '1px solid var(--color-divider)' };
+};
+
+// Hace accionable con teclado (Enter / Espacio) un elemento no-botón.
+export const clickable = (fn) => ({
+  role: 'button', tabIndex: 0, onClick: fn,
+  onKeyDown: (e) => { if ((e.key === 'Enter' || e.key === ' ') && e.target === e.currentTarget) { e.preventDefault(); fn(e); } },
+});
+
+export const Dialog = ({ title, children, onCancel, onOk, okLabel = 'Aceptar', okDisabled }) => {
+  React.useEffect(() => { const k = (e) => { if (e.key === 'Escape') onCancel(); }; window.addEventListener('keydown', k); return () => window.removeEventListener('keydown', k); }, [onCancel]);
+  return (
+    <div className="ic-dlg-back" onMouseDown={(e) => { if (e.target === e.currentTarget) onCancel(); }}>
+      <div className="card blueprint ic-dlg" role="dialog" aria-modal="true" aria-label={title}>
+        <Corners />
+        <h4 style={{ margin: 0 }}>{title}</h4>
+        {children}
+        <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8 }}>
+          <button className="btn btn-secondary" onClick={onCancel}>Cancelar</button>
+          <button className="btn btn-primary" onClick={onOk} disabled={okDisabled}>{okLabel}</button>
+        </div>
+      </div>
+    </div>
+  );
 };

@@ -40,7 +40,7 @@ export function Detalle({ r, go, actions }) {
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 12, flexWrap: 'wrap' }}>
               <div>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}><h3 style={{ margin: 0 }}>{r.id}</h3><span className="tag" style={prioStyle(r.prio)}>Prioridad&nbsp;{r.prio}</span><span className="tag" style={statusStyle(st)}>{st}</span></div>
-                <div style={{ fontSize: 12.5, color: mix(55), marginTop: 4 }}>Hallazgo {r.folio} · Registrado {r.fecha} por {r.reportadoPor}</div>
+                <div style={{ fontSize: 12.5, color: mix(72), marginTop: 4 }}>Hallazgo {r.folio} · Registrado {r.fecha} por {r.reportadoPor}</div>
               </div>
               <button className="btn btn-primary" onClick={() => go('orden')}>Ver Orden de Trabajo</button>
             </div>
@@ -54,7 +54,7 @@ export function Detalle({ r, go, actions }) {
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4,1fr)', gap: 12, borderTop: '1px solid var(--color-divider)', paddingTop: 12 }}>
               <Field label="Área">{r.area}</Field><Field label="Edificio">{r.edificio}</Field><Field label="Elemento">{r.categoria}</Field><Field label="Tipo">{r.tipo}</Field>
               <Field label="Origen">{r.origen}</Field><Field label="Norma aplicable">{r.norma}</Field><Field label="Fecha programada">{r.fechaProg}</Field>
-              <div><Kicker>Costo estimado</Kicker><div style={{ fontSize: 13.5, marginTop: 3, color: mix(55) }}>{r.costoEst}</div></div>
+              <div><Kicker>Costo estimado</Kicker><div style={{ fontSize: 13.5, marginTop: 3, color: mix(72) }}>{r.costoEst}</div></div>
             </div>
             <div style={{ borderTop: '1px solid var(--color-divider)', paddingTop: 12 }}><Kicker>Observaciones</Kicker><p style={{ margin: '6px 0 0', fontSize: 13.5, lineHeight: 1.5, color: mix(80) }}>{r.obs}</p></div>
           </Card>
@@ -91,22 +91,22 @@ export function Detalle({ r, go, actions }) {
 // ───────── Orden de trabajo
 export function Orden({ r, go, actions }) {
   const av = avanceOf(r) + '%';
-  const sm = { fontSize: 11, color: mix(55) };
+  const sm = { fontSize: 12, color: mix(72) };
   return (
     <section className="ic-screen" style={{ padding: '20px 28px 40px', maxWidth: 1300 }}>
       <Back onClick={() => go('detalle')}>Volver al Ticket</Back>
       <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 16, flexWrap: 'wrap', marginBottom: 6 }}>
         <div>
           <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}><h2 style={{ margin: 0 }}>{otOf(r)}</h2><span className="tag" style={statusStyle(r.estatus)}>{r.estatus}</span></div>
-          <p style={{ margin: '4px 0 0', fontSize: 13, color: mix(60) }}>Derivada de {r.id} · {r.area} — {r.categoria}</p>
+          <p style={{ margin: '4px 0 0', fontSize: 13, color: mix(72) }}>Derivada de {r.id} · {r.area} — {r.categoria}</p>
         </div>
         {r.estatus === 'En proceso' && <button className="btn btn-primary" onClick={() => actions.setStatus(r.id, 'Pendiente verificación', 'Enviado a validación de Inocuidad')}><Icon d="M20 6 9 17l-5-5" sw={1.8} />Enviar a validación</button>}
       </div>
-      <p style={{ margin: '0 0 16px', fontSize: 12, color: mix(50), fontStyle: 'italic' }}>Marca los ítems del checklist para actualizar el avance en tiempo real. Horas-hombre y costo no se capturan en PR-MAN-21.</p>
+      <p style={{ margin: '0 0 16px', fontSize: 12, color: mix(72), fontStyle: 'italic' }}>Marca los ítems del checklist para actualizar el avance en tiempo real. Horas-hombre y costo no se capturan en PR-MAN-21.</p>
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4,1fr)', gap: 12, marginBottom: 16 }}>
         <Card style={{ gap: 4, padding: 13 }}><Kicker>Avance del checklist</Kicker><span style={{ fontFamily: 'var(--font-heading)', fontWeight: 600, fontSize: 24 }}>{av}</span><div style={{ height: 5, background: mix(10) }}><div style={{ height: '100%', width: av, background: 'var(--color-accent)' }} /></div></Card>
-        <Card style={{ gap: 4, padding: 13 }}><Kicker>Horas hombre</Kicker><span style={{ fontFamily: 'var(--font-heading)', fontWeight: 600, fontSize: 24, color: mix(55) }}>N/D</span><span style={sm}>No capturado</span></Card>
-        <Card style={{ gap: 4, padding: 13 }}><Kicker>Costo real / est.</Kicker><span style={{ fontFamily: 'var(--font-heading)', fontWeight: 600, fontSize: 19, lineHeight: 1.1, color: mix(55) }}>No especificado</span><span style={sm}>Sin dato en fuente</span></Card>
+        <Card style={{ gap: 4, padding: 13 }}><Kicker>Horas hombre</Kicker><span style={{ fontFamily: 'var(--font-heading)', fontWeight: 600, fontSize: 24, color: mix(72) }}>N/D</span><span style={sm}>No capturado</span></Card>
+        <Card style={{ gap: 4, padding: 13 }}><Kicker>Costo real / est.</Kicker><span style={{ fontFamily: 'var(--font-heading)', fontWeight: 600, fontSize: 19, lineHeight: 1.1, color: mix(72) }}>No especificado</span><span style={sm}>Sin dato en fuente</span></Card>
         <Card style={{ gap: 4, padding: 13 }}><Kicker>Contratista / recurso</Kicker><span style={{ fontFamily: 'var(--font-heading)', fontWeight: 600, fontSize: 19, lineHeight: 1.1, marginTop: 2 }}>{r.proveedor}</span><span style={sm}>Ejecutor: {r.ejecutor}</span></Card>
       </div>
       <div style={{ display: 'grid', gridTemplateColumns: '1fr 1.3fr', gap: 16, alignItems: 'start' }}>
@@ -151,7 +151,7 @@ export function Nuevo({ go, onCreate }) {
     <section className="ic-screen" style={{ padding: '24px 28px 40px', maxWidth: 960 }}>
       <Back onClick={() => go('plan')}>Cancelar</Back>
       <h2 style={{ margin: 0 }}>Registrar Hallazgo</h2>
-      <p style={{ margin: '4px 0 18px', fontSize: 13, color: mix(60) }}>Al guardar se asigna folio consecutivo y se crean automáticamente el <strong>Ticket</strong> y la <strong>Orden de Trabajo</strong>.</p>
+      <p style={{ margin: '4px 0 18px', fontSize: 13, color: mix(72) }}>Al guardar se asigna folio consecutivo y se crean automáticamente el <strong>Ticket</strong> y la <strong>Orden de Trabajo</strong>.</p>
       <Card style={{ gap: 18 }}>
         <div style={g3}>
           <Txt k="fecha" label="Fecha reporte" /><Sel k="origen" label="Origen" /><Sel k="reportadoPor" label="Reportado por" />

@@ -1,6 +1,6 @@
 'use client';
 import React from 'react';
-import { Card, Kicker, Icon, PageHead, BarRow, Timeline, mix, prioStyle, statusStyle } from './ui';
+import { Card, Kicker, Icon, PageHead, BarRow, Timeline, mix, prioStyle, statusStyle, clickable } from './ui';
 
 const hv = 'btn btn-secondary';
 const pct = (n, t) => (t ? Math.round((n / t) * 100) : 0);
@@ -27,8 +27,8 @@ export function Dashboard({ R, go }) {
   const top = areas.slice(0, 5).map((a) => a[0]);
   const hc = (a, p) => R.filter((x) => x.area === a && x.prio === p).length;
   const hmax = Math.max(1, ...top.map((a) => Math.max(hc(a, 'Alta'), hc(a, 'Media'), hc(a, 'Baja'))));
-  const cell = (v) => { const o = v === 0 ? 0.05 : Math.max(0.28, v / hmax); return { height: 34, display: 'grid', placeItems: 'center', fontWeight: 600, color: o > 0.55 ? 'var(--color-bg)' : 'var(--color-text)', background: `color-mix(in srgb,var(--color-accent) ${Math.round(o * 100)}%,transparent)` }; };
-  const th = { textAlign: 'center', fontSize: 10.5, letterSpacing: '.06em', textTransform: 'uppercase', color: mix(55) };
+  const cell = (v) => { const o = v === 0 ? 0.05 : Math.max(0.28, v / hmax); const solid = o > 0.8; const a = solid ? 100 : Math.round(Math.min(o, 0.55) * 100); return { height: 34, display: 'grid', placeItems: 'center', fontWeight: 600, color: solid ? 'var(--color-bg)' : 'var(--color-text)', background: `color-mix(in srgb,var(--color-accent-text) ${a}%,transparent)` }; };
+  const th = { textAlign: 'center', fontSize: 12, letterSpacing: '.06em', textTransform: 'uppercase', color: mix(72) };
   return (
     <section className="ic-screen" style={{ padding: '24px 28px 40px', maxWidth: 1500 }}>
       <PageHead title="Dashboard Ejecutivo" sub={`Gestión de Tickets BPM · Infraestructura — PR-MAN-21 R01 · Datos en vivo · ${total} hallazgos`}>
@@ -40,9 +40,9 @@ export function Dashboard({ R, go }) {
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4,1fr)', gap: 14 }}>
         {kpis.map(([l, v, s]) => (
           <Card key={l} style={{ gap: 6, padding: '14px 15px' }}>
-            <Kicker style={{ color: mix(55) }}>{l}</Kicker>
+            <Kicker style={{ color: mix(72) }}>{l}</Kicker>
             <div style={{ fontFamily: 'var(--font-heading)', fontWeight: 600, fontSize: 30, lineHeight: 1, letterSpacing: '-.02em' }}>{v}</div>
-            <div style={{ fontSize: 11, color: mix(52) }}>{s}</div>
+            <div style={{ fontSize: 12, color: mix(72) }}>{s}</div>
           </Card>
         ))}
       </div>
@@ -54,12 +54,12 @@ export function Dashboard({ R, go }) {
               <circle cx="64" cy="64" r="52" fill="none" stroke={mix(12)} strokeWidth="14" />
               <circle cx="64" cy="64" r="52" fill="none" stroke="var(--color-accent)" strokeWidth="14" strokeDasharray={`${((cumpl / 100) * 326.7).toFixed(0)} 327`} transform="rotate(-90 64 64)" />
               <text x="64" y="60" textAnchor="middle" fontFamily="var(--font-heading)" fontWeight="600" fontSize="30" fill="var(--color-text)">{cumpl}%</text>
-              <text x="64" y="80" textAnchor="middle" fontSize="10" fill={mix(55)}>{cerrados} / {total} cerrados</text>
+              <text x="64" y="80" textAnchor="middle" fontSize="11" fill={mix(72)}>{cerrados} / {total} cerrados</text>
             </svg>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 9, fontSize: 12.5 }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}><span style={{ width: 10, height: 10, background: 'var(--color-accent)' }} />Cerrados&nbsp;<strong>{cerrados}</strong></div>
               <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}><span style={{ width: 10, height: 10, background: mix(15) }} />Abiertos&nbsp;<strong>{abiertos}</strong></div>
-              <div style={{ borderTop: '1px solid var(--color-divider)', paddingTop: 8, color: mix(60), fontSize: 11.5 }}>Meta mensual: <strong style={{ color: 'var(--ok)' }}>≥ 80%</strong></div>
+              <div style={{ borderTop: '1px solid var(--color-divider)', paddingTop: 8, color: mix(72), fontSize: 12 }}>Meta mensual: <strong style={{ color: 'var(--ok)' }}>≥ 80%</strong></div>
             </div>
           </div>
         </Card>
@@ -68,7 +68,7 @@ export function Dashboard({ R, go }) {
           <div style={{ display: 'flex', flexDirection: 'column', gap: 12, marginTop: 14 }}>
             {est.map(([name, color]) => <BarRow key={name} cols="160px 1fr 26px" name={name} dot={color} color={color} pct={pct(n(name), total) + '%'} value={n(name)} />)}
           </div>
-          <div style={{ borderTop: '1px solid var(--color-divider)', paddingTop: 10, marginTop: 4, fontSize: 11.5, color: mix(58) }}>Flujo PR-MAN-21: Abierto → En proceso → Pendiente verificación → Cerrado</div>
+          <div style={{ borderTop: '1px solid var(--color-divider)', paddingTop: 10, marginTop: 4, fontSize: 12, color: mix(72) }}>Flujo PR-MAN-21: Abierto → En proceso → Pendiente verificación → Cerrado</div>
         </Card>
         <Card style={{ padding: 16 }}>
           <Kicker>Prioridad · Hallazgos abiertos</Kicker>
@@ -79,7 +79,7 @@ export function Dashboard({ R, go }) {
                 <div style={{ height: 6, background: mix(9) }}><div style={{ height: '100%', width: pct(abP(p), abiertos) + '%', background: c }} /></div>
               </div>
             ))}
-            <div style={{ borderTop: '1px solid var(--color-divider)', paddingTop: 9, fontSize: 11.5, color: mix(58) }}>{abiertos} hallazgos abiertos · clasificación ALTA / MEDIA / BAJA</div>
+            <div style={{ borderTop: '1px solid var(--color-divider)', paddingTop: 9, fontSize: 12, color: mix(72) }}>{abiertos} hallazgos abiertos · clasificación ALTA / MEDIA / BAJA</div>
           </div>
         </Card>
       </div>
@@ -97,7 +97,7 @@ export function Dashboard({ R, go }) {
               <div key={name} style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 5, height: '100%', justifyContent: 'flex-end' }}>
                 <span style={{ fontSize: 12, fontWeight: 600 }}>{c}</span>
                 <div style={{ width: '100%', background: 'var(--color-accent)', height: Math.round((c / emax) * 90 + 8) + '%' }} />
-                <span style={{ fontSize: 10.5, color: mix(55), textAlign: 'center' }}>{name}</span>
+                <span style={{ fontSize: 12, color: mix(72), textAlign: 'center' }}>{name}</span>
               </div>
             ))}
           </div>
@@ -106,7 +106,7 @@ export function Dashboard({ R, go }) {
       <Card style={{ padding: 16, marginTop: 14 }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
           <Kicker>Heatmap de riesgo por área × prioridad</Kicker>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 10.5, color: mix(55) }}>Menor<span style={{ width: 14, height: 10, background: 'color-mix(in srgb,var(--color-accent) 20%,transparent)' }} /><span style={{ width: 14, height: 10, background: 'color-mix(in srgb,var(--color-accent) 55%,transparent)' }} /><span style={{ width: 14, height: 10, background: 'var(--color-accent)' }} />Mayor</div>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 12, color: mix(72) }}>Menor<span style={{ width: 14, height: 10, background: 'color-mix(in srgb,var(--color-accent) 20%,transparent)' }} /><span style={{ width: 14, height: 10, background: 'color-mix(in srgb,var(--color-accent) 55%,transparent)' }} /><span style={{ width: 14, height: 10, background: 'var(--color-accent)' }} />Mayor</div>
         </div>
         <div style={{ display: 'grid', gridTemplateColumns: '200px repeat(4,1fr)', gap: 5, marginTop: 12, fontSize: 12 }}>
           <div />{['Alta', 'Media', 'Baja', 'Total'].map((h) => <div key={h} style={th}>{h}</div>)}
@@ -139,7 +139,7 @@ export function Plan({ R, view, filter, setFilter, openTicket, go, openImport })
         <div className="seg">
           {opts.map(([k, l]) => (<label key={k} className="seg-opt"><input type="radio" name="pf" checked={filter === k} onChange={() => setFilter(k)} /><span>{l}</span></label>))}
         </div>
-        <span style={{ alignSelf: 'center', fontSize: 12.5, color: mix(55) }}>{view.length} de {R.length} hallazgos</span>
+        <span style={{ alignSelf: 'center', fontSize: 12.5, color: mix(72) }}>{view.length} de {R.length} hallazgos</span>
       </div>
       <div className="blueprint" style={{ padding: 0 }}>
         <i className="corner tl" /><i className="corner tr" /><i className="corner bl" /><i className="corner br" />
@@ -148,16 +148,16 @@ export function Plan({ R, view, filter, setFilter, openTicket, go, openImport })
             <thead><tr>{['No. Ticket', 'Fecha', 'Área / Edificio', 'Elemento', 'Hallazgo', 'Prioridad', 'Ejecutor', 'Estatus', 'Fecha prog.', ''].map((h, i) => <th key={i} style={i === 4 ? { minWidth: 280 } : { whiteSpace: 'nowrap' }}>{h}</th>)}</tr></thead>
             <tbody>
               {view.map((t) => (
-                <tr key={t.id} onClick={() => openTicket(t.id)} style={{ cursor: 'pointer' }}>
-                  <td style={{ fontFamily: 'var(--font-heading)', fontWeight: 600, whiteSpace: 'nowrap', color: 'var(--color-accent)' }}>{t.id}</td>
-                  <td style={{ whiteSpace: 'nowrap', color: mix(65) }}>{t.fecha}</td>
-                  <td style={{ whiteSpace: 'nowrap' }}><div>{t.area}</div><div style={{ fontSize: 11, color: mix(55) }}>{t.edificio}</div></td>
+                <tr key={t.id} {...clickable(() => openTicket(t.id))} aria-label={'Abrir ' + t.id} style={{ cursor: 'pointer' }}>
+                  <td style={{ fontFamily: 'var(--font-heading)', fontWeight: 600, whiteSpace: 'nowrap', color: 'var(--color-accent-text)' }}>{t.id}</td>
+                  <td style={{ whiteSpace: 'nowrap', color: mix(72) }}>{t.fecha}</td>
+                  <td style={{ whiteSpace: 'nowrap' }}><div>{t.area}</div><div style={{ fontSize: 12, color: mix(72) }}>{t.edificio}</div></td>
                   <td style={{ whiteSpace: 'nowrap' }}>{t.categoria}</td>
                   <td style={{ fontSize: 12.5, color: mix(80), maxWidth: 340 }}><div style={{ display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>{t.desc}</div></td>
                   <td><span className="tag" style={prioStyle(t.prio)}>{t.prio}</span></td>
                   <td style={{ whiteSpace: 'nowrap', fontSize: 12.5 }}>{t.ejecutor}</td>
                   <td><span className="tag" style={statusStyle(t.estatus)}>{t.estatus}</span></td>
-                  <td style={{ whiteSpace: 'nowrap', color: mix(65) }}>{t.fechaProg}</td>
+                  <td style={{ whiteSpace: 'nowrap', color: mix(72) }}>{t.fechaProg}</td>
                   <td style={{ textAlign: 'right' }}><Icon d="m9 18 6-6-6-6" sw={1.7} /></td>
                 </tr>
               ))}
@@ -191,10 +191,10 @@ export function Kanban({ R, openTicket, setStatus }) {
               </div>
               <div style={{ display: 'flex', flexDirection: 'column', gap: 10, flex: 1 }}>
                 {cards.map((c) => (
-                  <Card key={c.id} className="ic-lift" draggable onDragStart={() => { drag.current = c.id; }} onClick={() => openTicket(c.id)} style={{ gap: 8, padding: 12, cursor: 'grab', background: 'var(--color-bg)' }}>
-                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}><span style={{ fontFamily: 'var(--font-heading)', fontWeight: 600, fontSize: 12, color: 'var(--color-accent)' }}>{c.id}</span><span className="tag" style={prioStyle(c.prio)}>{c.prio}</span></div>
+                  <Card key={c.id} className="ic-lift" draggable onDragStart={() => { drag.current = c.id; }} {...clickable(() => openTicket(c.id))} aria-label={'Abrir ' + c.id} style={{ gap: 8, padding: 12, cursor: 'grab', background: 'var(--color-bg)' }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}><span style={{ fontFamily: 'var(--font-heading)', fontWeight: 600, fontSize: 12, color: 'var(--color-accent-text)' }}>{c.id}</span><span className="tag" style={prioStyle(c.prio)}>{c.prio}</span></div>
                     <div style={{ fontSize: 12.5, lineHeight: 1.4, display: '-webkit-box', WebkitLineClamp: 3, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>{c.desc}</div>
-                    <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 11, color: mix(55), borderTop: '1px solid var(--color-divider)', paddingTop: 8 }}><span>{c.area}</span><span>{c.ejecutor}</span></div>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12, color: mix(72), borderTop: '1px solid var(--color-divider)', paddingTop: 8 }}><span>{c.area}</span><span>{c.ejecutor}</span></div>
                   </Card>
                 ))}
               </div>
@@ -213,11 +213,11 @@ export function Tickets({ view, openTicket }) {
       <PageHead title="Tickets" sub="Generados automáticamente desde el Plan de Infraestructura (PR-MAN-21-F01)" />
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill,minmax(340px,1fr))', gap: 14 }}>
         {view.map((t) => (
-          <Card key={t.id} className="ic-lift" onClick={() => openTicket(t.id)} style={{ gap: 10, cursor: 'pointer' }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}><span style={{ fontFamily: 'var(--font-heading)', fontWeight: 600, color: 'var(--color-accent)' }}>{t.id}</span><span className="tag" style={statusStyle(t.estatus)}>{t.estatus}</span></div>
+          <Card key={t.id} className="ic-lift" {...clickable(() => openTicket(t.id))} aria-label={'Abrir ' + t.id} style={{ gap: 10, cursor: 'pointer' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}><span style={{ fontFamily: 'var(--font-heading)', fontWeight: 600, color: 'var(--color-accent-text)' }}>{t.id}</span><span className="tag" style={statusStyle(t.estatus)}>{t.estatus}</span></div>
             <div style={{ fontSize: 13, lineHeight: 1.45, display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>{t.desc}</div>
             <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}><span className="tag" style={prioStyle(t.prio)}>{t.prio}</span><span className="tag tag-neutral">{t.categoria}</span><span className="tag tag-neutral">{t.ejecutor}</span></div>
-            <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 11.5, color: mix(55), borderTop: '1px solid var(--color-divider)', paddingTop: 9 }}><span>{t.area} · {t.edificio}</span><span>{t.fecha}</span></div>
+            <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12, color: mix(72), borderTop: '1px solid var(--color-divider)', paddingTop: 9 }}><span>{t.area} · {t.edificio}</span><span>{t.fecha}</span></div>
           </Card>
         ))}
       </div>
@@ -248,10 +248,10 @@ export function Indicadores({ R }) {
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4,1fr)', gap: 14 }}>
         {ind.map(([l, v, p, c, s]) => (
           <Card key={l} style={{ gap: 6, padding: 15 }}>
-            <Kicker style={{ color: mix(55) }}>{l}</Kicker>
+            <Kicker style={{ color: mix(72) }}>{l}</Kicker>
             <span style={{ fontFamily: 'var(--font-heading)', fontWeight: 600, fontSize: 26, lineHeight: 1 }}>{v}</span>
             <div style={{ height: 5, background: mix(9) }}><div style={{ height: '100%', width: p, background: c }} /></div>
-            <span style={{ fontSize: 11, color: mix(55) }}>{s}</span>
+            <span style={{ fontSize: 12, color: mix(72) }}>{s}</span>
           </Card>
         ))}
       </div>
@@ -272,7 +272,7 @@ export function Indicadores({ R }) {
               <div key={name} style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 6, height: '100%', justifyContent: 'flex-end' }}>
                 <span style={{ fontSize: 14, fontWeight: 600, fontFamily: 'var(--font-heading)' }}>{c}</span>
                 <div style={{ width: '100%', background: 'var(--color-accent)', height: Math.round((c / emax) * 90 + 8) + '%' }} />
-                <span style={{ fontSize: 11, color: mix(55) }}>{name}</span>
+                <span style={{ fontSize: 12, color: mix(72) }}>{name}</span>
               </div>
             ))}
           </div>
@@ -295,13 +295,13 @@ export function Contratistas({ R }) {
       <div style={{ display: 'grid', gridTemplateColumns: '1.3fr 1fr', gap: 14 }}>
         <Card style={{ gap: 14 }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
-            <div><h4 style={{ margin: 0 }}>Proveedor Imp-Rex (PIE)</h4><div style={{ fontSize: 12, color: mix(55) }}>Obra civil · pisos epóxicos · sellado sanitario</div></div>
+            <div><h4 style={{ margin: 0 }}>Proveedor Imp-Rex (PIE)</h4><div style={{ fontSize: 12, color: mix(72) }}>Obra civil · pisos epóxicos · sellado sanitario</div></div>
             <span className="tag tag-accent">PIE</span>
           </div>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4,1fr)', gap: 12 }}>
             <div><Kicker>Asignados</Kicker><div style={big}>{pie.length}</div></div>
             <div><Kicker>Cerrados</Kicker><div style={{ ...big, color: 'var(--ok)' }}>{pc}</div></div>
-            <div><Kicker>En proceso</Kicker><div style={{ ...big, color: 'var(--color-accent)' }}>{pp}</div></div>
+            <div><Kicker>En proceso</Kicker><div style={{ ...big, color: 'var(--color-accent-text)' }}>{pp}</div></div>
             <div><Kicker>Cumplimiento</Kicker><div style={big}>{pie.length ? pct(pc, pie.length) + '%' : '—'}</div></div>
           </div>
           <div style={{ borderTop: '1px solid var(--color-divider)', paddingTop: 12 }}>
@@ -316,8 +316,8 @@ export function Contratistas({ R }) {
           {prov.slice(0, 5).map(([n, c], i) => (
             <div key={n} style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '11px 0', borderBottom: `1px solid ${mix(7)}` }}>
               <span style={{ width: 26, height: 26, flex: 'none', display: 'grid', placeItems: 'center', fontFamily: 'var(--font-heading)', fontWeight: 600, fontSize: 13, border: '1px solid var(--color-divider)' }}>{i + 1}</span>
-              <div style={{ flex: 1, minWidth: 0 }}><div style={{ fontSize: 13.5, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{n}</div><div style={{ fontSize: 11, color: mix(55) }}>{c} hallazgos · {R.filter((x) => (x.proveedor || x.ejecutor) === n && x.estatus === 'Cerrado').length} cerrados</div></div>
-              <span style={{ fontFamily: 'var(--font-heading)', fontWeight: 600, fontSize: 16, color: 'var(--color-accent)' }}>{c}</span>
+              <div style={{ flex: 1, minWidth: 0 }}><div style={{ fontSize: 13.5, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{n}</div><div style={{ fontSize: 12, color: mix(72) }}>{c} hallazgos · {R.filter((x) => (x.proveedor || x.ejecutor) === n && x.estatus === 'Cerrado').length} cerrados</div></div>
+              <span style={{ fontFamily: 'var(--font-heading)', fontWeight: 600, fontSize: 16, color: 'var(--color-accent-text)' }}>{c}</span>
             </div>
           ))}
         </Card>
