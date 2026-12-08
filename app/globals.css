@@ -29,3 +29,4 @@ a{color:var(--color-accent-text)}
 .btn-primary,.seg-opt:has(input:checked){background:var(--color-accent-text);border-color:var(--color-accent-text)}
 .btn-primary:hover{background:var(--color-accent-800)}
 .tag-outline{color:var(--color-accent-text)}
+.btn{white-space:nowrap}
