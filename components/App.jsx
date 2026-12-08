@@ -24,6 +24,7 @@ const navBase = { display: 'flex', alignItems: 'center', gap: 11, padding: '9px 
 
 async function api(path, opts) {
   const res = await fetch(path, { headers: { 'Content-Type': 'application/json' }, ...opts });
+  if (res.status === 401) { window.location.href = '/login'; throw new Error('Sesión expirada'); }
   if (!res.ok) throw new Error((await res.json().catch(() => ({}))).error || res.statusText);
   return res.json();
 }
@@ -81,6 +82,7 @@ export default function App() {
     catch (e) { flash('No se pudo importar: ' + e.message); }
   };
   const reset = async () => { setDlg(null); try { setR(await api('/api/hallazgos', { method: 'DELETE' })); setRoute('dashboard'); flash('Datos restablecidos a los 7 hallazgos originales'); } catch (e) { flash(e.message); } };
+  const logout = async () => { try { await fetch('/api/login', { method: 'DELETE' }); } finally { window.location.href = '/login'; } };
   const toggleTheme = () => setTheme((t) => { const n = t === 'dark' ? 'light' : 'dark'; try { localStorage.setItem('ic360-theme', n); } catch {} return n; });
 
   const q = query.toLowerCase();
@@ -140,6 +142,7 @@ export default function App() {
           </div>
           <div style={{ flex: 1 }} />
           <button className="btn btn-primary" onClick={() => go('nuevo')}><Icon d="M12 5v14M5 12h14" sw={1.8} />Nuevo Hallazgo</button>
+          <button className="btn btn-secondary" onClick={logout}>Salir</button>
           <button className="btn btn-secondary btn-icon" onClick={toggleTheme} title="Cambiar tema" aria-label="Cambiar tema">
             <Icon size={17} d={theme === 'dark' ? 'M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4' : 'M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z'} />
           </button>
