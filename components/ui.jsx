@@ -1,5 +1,6 @@
 'use client';
 import React from 'react';
+import { Hero } from './BrandArt';
 
 export const mix = (pct) => `color-mix(in srgb,var(--color-text) ${pct}%,transparent)`;
 
@@ -16,13 +17,7 @@ export const Icon = ({ d, size = 15, sw = 1.6, style }) => (
 );
 
 export const PageHead = ({ title, sub, children }) => (
-  <div style={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', gap: 16, marginBottom: 16, flexWrap: 'wrap' }}>
-    <div>
-      <h2 style={{ margin: 0 }}>{title}</h2>
-      {sub && <p style={{ margin: '4px 0 0', fontSize: 13, color: mix(72) }}>{sub}</p>}
-    </div>
-    {children}
-  </div>
+  <div style={{ marginBottom: 16 }}><Hero title={title} sub={sub}>{children}</Hero></div>
 );
 
 export const BarRow = ({ cols, name, pct, color = 'var(--color-accent)', value, h = 16, dot }) => (

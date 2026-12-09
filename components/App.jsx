@@ -82,7 +82,7 @@ export default function App() {
     catch (e) { flash('No se pudo importar: ' + e.message); }
   };
   const reset = async () => { setDlg(null); try { setR(await api('/api/hallazgos', { method: 'DELETE' })); setRoute('dashboard'); flash('Datos restablecidos a los 7 hallazgos originales'); } catch (e) { flash(e.message); } };
-  const logout = async () => { try { await fetch('/api/login', { method: 'DELETE' }); } finally { window.location.href = '/login'; } };
+  const logout = async () => { try { await fetch('/api/login', { method: 'DELETE' }); } finally { window.location.href = '/'; } };
   const toggleTheme = () => setTheme((t) => { const n = t === 'dark' ? 'light' : 'dark'; try { localStorage.setItem('ic360-theme', n); } catch {} return n; });
 
   const q = query.toLowerCase();

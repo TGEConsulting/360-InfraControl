@@ -1,6 +1,7 @@
 'use client';
 import React from 'react';
 import { Corners, Icon } from '@/components/ui';
+import { NetworkArt } from '@/components/BrandArt';
 
 export default function Login() {
   const [pw, setPw] = React.useState('');
@@ -10,14 +11,15 @@ export default function Login() {
     e.preventDefault(); setBusy(true); setErr('');
     try {
       const res = await fetch('/api/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ password: pw }) });
-      if (res.ok) { window.location.href = '/'; return; }
+      if (res.ok) { window.location.href = '/app'; return; }
       setErr('Contraseña incorrecta');
     } catch { setErr('No se pudo conectar. Intenta de nuevo.'); }
     setBusy(false);
   };
   return (
-    <main style={{ minHeight: '100vh', display: 'grid', placeItems: 'center', padding: 16, background: 'var(--color-bg)', color: 'var(--color-text)' }}>
-      <form onSubmit={submit} className="card blueprint elev-lg" style={{ width: 'min(380px,100%)', padding: 28, display: 'flex', flexDirection: 'column', gap: 16 }}>
+    <main className="ic-login" data-theme="dark">
+      <NetworkArt seed={21} n={46} />
+      <form onSubmit={submit} className="card blueprint elev-lg" style={{ position: 'relative', width: 'min(380px,100%)', padding: 28, background: 'rgba(10,13,36,.82)', backdropFilter: 'blur(10px)', display: 'flex', flexDirection: 'column', gap: 16 }}>
         <Corners />
         <div style={{ display: 'flex', alignItems: 'center', gap: 11 }}>
           <Icon d="M3 21h18M5 21V7l7-4 7 4v14M9 21v-5h6v5M9 11h.01M15 11h.01" size={26} style={{ color: 'var(--color-accent-text)' }} />
