@@ -99,7 +99,7 @@ export default function Landing() {
       <footer className="lp-foot">
         <div className="lp-wrap">
           <span>© 2026 InfraControl 360 · Lácteos La Quinta · PR-MAN-21 R01</span>
-          <span id="creditos" />
+          <span id="creditos">Fotografías: <a href="https://unsplash.com" target="_blank" rel="noopener noreferrer">Unsplash</a></span>
         </div>
       </footer>
     </div>
