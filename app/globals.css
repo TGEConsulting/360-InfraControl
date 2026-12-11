@@ -109,3 +109,4 @@ a{color:var(--color-accent-text)}
 @media (max-width:720px){.lp-links a:not(.lp-btn){display:none}.lp-hero-body{padding:110px 0 70px}.lp-section{padding:60px 0}.lp-photo{padding:84px 0}}
 html{scroll-behavior:smooth}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.lp-btn{transition:none}}
+.lp-brand .lp-prod{font-family:var(--font-heading);font-weight:600;font-size:15px;letter-spacing:.05em;text-transform:uppercase;color:rgba(255,255,255,.9);padding-left:12px;border-left:1px solid rgba(255,255,255,.3)}

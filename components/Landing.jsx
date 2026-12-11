@@ -1,9 +1,10 @@
+import Logo from './Logo';
 import React from 'react';
 import { Icon } from './ui';
 import { NetworkArt } from './BrandArt';
 
 const MODULES = [
-  { icon: 'M9 4H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2h-3M8 11h8M8 15h6M9 2h6a1 1 0 0 1 1 1v2a1 1 0 0 1-1 1H9a1 1 0 0 1-1-1V3a1 1 0 0 1 1-1z', title: 'Plan de infraestructura', text: 'Fuente única de verdad del PR-MAN-21: cada hallazgo con área, edificio, norma, prioridad y fecha programada.', items: ['Registro y filtros por estatus', 'Búsqueda por área, equipo o norma', 'Importación masiva desde Excel'] },
+  { icon: 'M9 4H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2h-3M8 11h8M8 15h6M9 2h6a1 1 0 0 1 1 1v2a1 1 0 0 1-1 1H9a1 1 0 0 1-1-1V3a1 1 0 0 1 1-1z', title: 'Plan de infraestructura', text: 'Fuente única de verdad del plan: cada hallazgo con área, edificio, norma, prioridad y fecha programada.', items: ['Registro y filtros por estatus', 'Búsqueda por área, equipo o norma', 'Importación masiva desde Excel'] },
   { icon: 'M3 4h5v16H3zM10 4h5v10h-5zM17 4h4v13h-4z', title: 'Tablero Kanban', text: 'Mueve los hallazgos entre estatus arrastrando la tarjeta, con ratón o con el dedo.', items: ['Abierto → En proceso', 'Pendiente de verificación → Cerrado', 'Cambios guardados al instante'] },
   { icon: 'M3 8a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v2a2 2 0 0 0 0 4v2a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-2a2 2 0 0 0 0-4zM13 6v12', title: 'Tickets automáticos', text: 'Cada hallazgo genera su ticket con folio consecutivo del sistema, sin capturas duplicadas.', items: ['Folio INF y HAL consecutivos', 'Prioridad Alta, Media o Baja', 'Historial y comentarios'] },
   { icon: 'M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18v3h3l6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2-2z', title: 'Órdenes de trabajo', text: 'La orden nace con el ticket e incluye un checklist de ejecución que actualiza el avance.', items: ['Checklist de 7 puntos', 'Horas y costo estimado', 'Validación de Inocuidad'] },
@@ -18,15 +19,15 @@ const STEPS = [
   ['Validación y cierre', 'Inocuidad verifica; si aprueba se cierra, si rechaza regresa a ejecución.'],
 ];
 
-const STATS = [['4', 'estatus de flujo PR-MAN-21'], ['7', 'puntos de checklist por orden'], ['1 clic', 'ticket y OT automáticos'], ['Excel', 'importación masiva de hallazgos']];
+const STATS = [['4', 'estatus de flujo'], ['7', 'puntos de checklist por orden'], ['1 clic', 'ticket y OT automáticos'], ['Excel', 'importación masiva de hallazgos']];
 
 export default function Landing() {
   return (
     <div className="lp">
       <header className="lp-nav">
         <a className="lp-brand" href="/" aria-label="InfraControl 360">
-          <span className="lp-mark"><Icon d="M3 21h18M5 21V7l7-4 7 4v14M9 21v-5h6v5M9 11h.01M15 11h.01" size={22} /></span>
-          <span><b>InfraControl 360</b><small>Lácteos La Quinta</small></span>
+          <Logo dark height={62} />
+          <span className="lp-prod">InfraControl 360</span>
         </a>
         <nav className="lp-links" aria-label="Principal">
           <a href="#modulos">Módulos</a><a href="#flujo">Flujo</a><a href="#contacto">Contacto</a>
@@ -38,7 +39,7 @@ export default function Landing() {
         <div className="lp-hero-bg" aria-hidden="true" />
         <NetworkArt seed={33} n={40} />
         <div className="lp-wrap lp-hero-body">
-          <p className="lp-eyebrow">Para plantas de alimentos · PR-MAN-21</p>
+          <p className="lp-eyebrow">Para plantas de alimentos</p>
           <h1>Tu infraestructura, bajo control.</h1>
           <p className="lp-lead">Hallazgos, tickets, órdenes de trabajo e indicadores del plan de infraestructura en una sola plataforma, con datos en vivo.</p>
           <div className="lp-cta">
@@ -98,7 +99,7 @@ export default function Landing() {
 
       <footer className="lp-foot">
         <div className="lp-wrap">
-          <span>© 2026 InfraControl 360 · Lácteos La Quinta · PR-MAN-21 R01</span>
+          <span>© 2026 InfraControl 360</span>
           <span id="creditos">Fotografías: <a href="https://unsplash.com" target="_blank" rel="noopener noreferrer">Unsplash</a></span>
         </div>
       </footer>

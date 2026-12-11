@@ -1,5 +1,6 @@
 'use client';
 import React from 'react';
+import { LogoMark } from './Logo';
 import { Icon, Corners, mix, Dialog } from './ui';
 import { Dashboard, Plan, Kanban, Tickets, Indicadores, Contratistas } from './screens';
 import { Detalle, Orden, Nuevo, otOf } from './screens2';
@@ -98,12 +99,10 @@ export default function App() {
     <div data-theme={theme} style={{ display: 'flex', minHeight: '100vh', background: 'var(--color-bg)', color: 'var(--color-text)', fontFamily: 'var(--font-body)' }}>
       <aside style={{ width: 250, flex: 'none', background: 'var(--ic-sidebar)', borderRight: '1px solid var(--color-divider)', display: 'flex', flexDirection: 'column', position: 'sticky', top: 0, height: '100vh' }}>
         <div style={{ padding: '18px 16px 14px', borderBottom: '1px solid var(--color-divider)', display: 'flex', alignItems: 'center', gap: 11 }}>
-          <div className="blueprint" style={{ width: 34, height: 34, display: 'grid', placeItems: 'center', flex: 'none' }}>
-            <Corners /><Icon d="M3 21h18M5 21V7l7-4 7 4v14M9 21v-5h6v5M9 11h.01M15 11h.01" size={19} style={{ color: 'var(--color-accent-text)' }} />
-          </div>
+          <LogoMark size={36} dark={theme === 'dark'} style={{ flex: 'none' }} />
           <div style={{ lineHeight: 1.1 }}>
             <div style={{ fontFamily: 'var(--font-heading)', fontWeight: 600, fontSize: 16, letterSpacing: '.01em' }}>InfraControl 360</div>
-            <div style={{ fontSize: 11, letterSpacing: '.06em', textTransform: 'uppercase', color: mix(72) }}>Lácteos La Quinta</div>
+            <div style={{ fontSize: 11, letterSpacing: '.06em', textTransform: 'uppercase', color: mix(72) }}>Infra</div>
           </div>
         </div>
         <nav className="ic-scroll" style={{ flex: 1, overflowY: 'auto', padding: '10px 0', display: 'flex', flexDirection: 'column', gap: 1 }}>
@@ -123,7 +122,7 @@ export default function App() {
           <div style={{ width: 32, height: 32, borderRadius: '50%', background: 'var(--color-accent)', color: 'var(--color-bg)', display: 'grid', placeItems: 'center', fontFamily: 'var(--font-heading)', fontWeight: 600, fontSize: 13, flex: 'none' }}>JM</div>
           <div style={{ lineHeight: 1.15, minWidth: 0 }}>
             <div style={{ fontSize: 13, fontWeight: 500, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>Jefe de Mantenimiento</div>
-            <div style={{ fontSize: 12, color: mix(72) }}>PR-MAN-21 · Rev. 01</div>
+            <div style={{ fontSize: 12, color: mix(72) }}>Gestión de infraestructura</div>
           </div>
         </div>
       </aside>

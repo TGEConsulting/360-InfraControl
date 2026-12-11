@@ -10,7 +10,7 @@ export function buildTimeline(r) {
   const tl = [
     { action: 'Hallazgo registrado', note: `Generado desde recorrido de inocuidad · Ticket ${r.id} creado + correo enviado.`, time: r.fecha, user: r.reportadoPor, color: ac },
     { action: 'Ticket recibido por Mantenimiento', note: `Verificación de información · prioridad ${r.prio}.`, time: r.fecha, user: 'Jefe de Mantenimiento', color: ac },
-    { action: 'Orden de Trabajo generada', note: `${otOf(r)} → ${r.proveedor} (PR-MAN-17).`, time: r.fecha, user: 'Sistema', color: ac },
+    { action: 'Orden de Trabajo generada', note: `${otOf(r)} → ${r.proveedor}.`, time: r.fecha, user: 'Sistema', color: ac },
   ];
   if (['En proceso', 'Pendiente verificación', 'Cerrado'].includes(r.estatus)) tl.push({ action: 'En ejecución', note: `Intervención técnica con inocuidad — avance ${avanceOf(r)}%.`, time: 'Programado ' + r.fechaProg, user: r.proveedor, color: wn });
   if (r.validacion.estado === 'Rechazada') tl.push({ action: 'Validación rechazada', note: `${r.validacion.motivo} — OT regresada a En ejecución.`, time: '—', user: 'Coordinador de Inocuidad', color: er });

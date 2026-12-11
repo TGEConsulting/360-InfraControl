@@ -1,4 +1,5 @@
 'use client';
+import Logo from '@/components/Logo';
 import React from 'react';
 import { Corners, Icon } from '@/components/ui';
 import { NetworkArt } from '@/components/BrandArt';
@@ -22,11 +23,8 @@ export default function Login() {
       <form onSubmit={submit} className="card blueprint elev-lg" style={{ position: 'relative', width: 'min(380px,100%)', padding: 28, background: 'rgba(10,13,36,.82)', backdropFilter: 'blur(10px)', display: 'flex', flexDirection: 'column', gap: 16 }}>
         <Corners />
         <div style={{ display: 'flex', alignItems: 'center', gap: 11 }}>
-          <Icon d="M3 21h18M5 21V7l7-4 7 4v14M9 21v-5h6v5M9 11h.01M15 11h.01" size={26} style={{ color: 'var(--color-accent-text)' }} />
-          <div style={{ lineHeight: 1.1 }}>
-            <div style={{ fontFamily: 'var(--font-heading)', fontWeight: 600, fontSize: 20 }}>InfraControl 360</div>
-            <div style={{ fontSize: 11, letterSpacing: '.06em', textTransform: 'uppercase', color: 'color-mix(in srgb,var(--color-text) 72%,transparent)' }}>Lácteos La Quinta</div>
-          </div>
+          <Logo dark height={50} />
+          <div style={{ fontFamily: 'var(--font-heading)', fontWeight: 600, fontSize: 15, letterSpacing: '.04em', textTransform: 'uppercase', paddingLeft: 11, borderLeft: '1px solid var(--color-divider)', color: 'color-mix(in srgb,var(--color-text) 80%,transparent)' }}>InfraControl 360</div>
         </div>
         <label className="field" style={{ fontSize: 13, display: 'flex', flexDirection: 'column', gap: 6 }}>
           Contraseña de acceso

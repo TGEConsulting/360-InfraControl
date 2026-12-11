@@ -14,7 +14,7 @@ export function Dashboard({ R, go }) {
   const cumpl = pct(cerrados, total);
   const areas = countBy(R, (x) => x.area);
   const kpis = [
-    ['Hallazgos registrados', total, 'Plan 2026 · PR-MAN-21'], ['Hallazgos abiertos', abiertos, 'No cerrados'],
+    ['Hallazgos registrados', total, 'Plan 2026'], ['Hallazgos abiertos', abiertos, 'No cerrados'],
     ['Hallazgos críticos', crit, 'Prioridad Alta'], ['Cerrados', cerrados, 'Liberados por SGI'],
     ['Cumplimiento', cumpl + '%', `${cerrados} / ${total} cerrados`], ['En proceso', n('En proceso'), 'Ejecución activa'],
     ['Pendiente verificación', n('Pendiente verificación'), 'Por liberar'], ['Áreas con hallazgo', areas.length, 'de 9 áreas de planta'],
@@ -31,7 +31,7 @@ export function Dashboard({ R, go }) {
   const th = { textAlign: 'center', fontSize: 12, letterSpacing: '.06em', textTransform: 'uppercase', color: mix(72) };
   return (
     <section className="ic-screen" style={{ padding: '24px 28px 40px', maxWidth: 1500 }}>
-      <PageHead title="Dashboard Ejecutivo" sub={`Gestión de Tickets BPM · Infraestructura — PR-MAN-21 R01 · Datos en vivo · ${total} hallazgos`}>
+      <PageHead title="Dashboard Ejecutivo" sub={`Gestión de infraestructura · Datos en vivo · ${total} hallazgos`}>
         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
           <span className="tag tag-outline">Todas las áreas</span><span className="tag tag-neutral">2026</span>
           <button className={hv} style={{ fontSize: 12, padding: '5px 10px' }} onClick={() => go('plan')}>Ver Plan</button>
@@ -68,7 +68,7 @@ export function Dashboard({ R, go }) {
           <div style={{ display: 'flex', flexDirection: 'column', gap: 12, marginTop: 14 }}>
             {est.map(([name, color]) => <BarRow key={name} cols="160px 1fr 26px" name={name} dot={color} color={color} pct={pct(n(name), total) + '%'} value={n(name)} />)}
           </div>
-          <div style={{ borderTop: '1px solid var(--color-divider)', paddingTop: 10, marginTop: 4, fontSize: 12, color: mix(72) }}>Flujo PR-MAN-21: Abierto → En proceso → Pendiente verificación → Cerrado</div>
+          <div style={{ borderTop: '1px solid var(--color-divider)', paddingTop: 10, marginTop: 4, fontSize: 12, color: mix(72) }}>Flujo: Abierto → En proceso → Pendiente verificación → Cerrado</div>
         </Card>
         <Card style={{ padding: 16 }}>
           <Kicker>Prioridad · Hallazgos abiertos</Kicker>
@@ -129,7 +129,7 @@ export function Plan({ R, view, filter, setFilter, openTicket, go, openImport })
   const opts = [['todos', 'Todos'], ['abiertos', 'Abiertos'], ['proceso', 'En proceso'], ['cerrados', 'Cerrados']];
   return (
     <section className="ic-screen" style={{ padding: '24px 28px 40px' }}>
-      <PageHead title="Plan de Infraestructura" sub="Fuente única de verdad · PR-MAN-21-F02 — cada hallazgo genera Ticket y Orden de Trabajo automáticamente">
+      <PageHead title="Plan de Infraestructura" sub="Fuente única de verdad — cada hallazgo genera Ticket y Orden de Trabajo automáticamente">
         <div style={{ display: 'flex', gap: 8 }}>
           <button className={hv} onClick={openImport}><Icon d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3" />Importar Excel</button>
           <button className="btn btn-primary" onClick={() => go('nuevo')}><Icon d="M12 5v14M5 12h14" sw={1.8} />Registrar Hallazgo</button>
@@ -261,7 +261,7 @@ export function Kanban({ R, openTicket, setStatus }) {
 export function Tickets({ view, openTicket }) {
   return (
     <section className="ic-screen" style={{ padding: '24px 28px 40px' }}>
-      <PageHead title="Tickets" sub="Generados automáticamente desde el Plan de Infraestructura (PR-MAN-21-F01)" />
+      <PageHead title="Tickets" sub="Generados automáticamente desde el Plan de Infraestructura" />
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill,minmax(340px,1fr))', gap: 14 }}>
         {view.map((t) => (
           <Card key={t.id} className="ic-lift" {...clickable(() => openTicket(t.id))} aria-label={'Abrir ' + t.id} style={{ gap: 10, cursor: 'pointer' }}>
@@ -290,7 +290,7 @@ export function Indicadores({ R }) {
     ['Elemento más frecuente', elem[0] ? elem[0][0] : '—', elem[0] ? P(elem[0][1]) : '0%', 'var(--color-accent)', elem[0] ? `${elem[0][1]} de ${total}` : '—'],
     ['Área con más hallazgos', areas[0] ? areas[0][0].split(' ')[0] : '—', areas[0] ? P(areas[0][1]) : '0%', 'var(--color-accent)', areas[0] ? `${areas[0][1]} de ${total}` : '—'],
     ['Origen Recorrido / AUI', '100%', '100%', 'var(--ok)', `${total} de ${total} hallazgos`],
-    ['MTTR / Costos', 'N/D', '4%', 'var(--color-neutral-500)', 'No capturado en PR-MAN-21'],
+    ['MTTR / Costos', 'N/D', '4%', 'var(--color-neutral-500)', 'No capturado'],
   ];
   const emax = Math.max(1, ...edi.map((e) => e[1]));
   return (
@@ -342,7 +342,7 @@ export function Contratistas({ R }) {
   const big = { fontFamily: 'var(--font-heading)', fontWeight: 600, fontSize: 24 };
   return (
     <section className="ic-screen" style={{ padding: '24px 28px 40px', maxWidth: 1400 }}>
-      <PageHead title="Contratistas · Dashboard PIE" sub="Ejecutores del Plan según PR-MAN-21 · conteos en vivo" />
+      <PageHead title="Contratistas · Dashboard PIE" sub="Ejecutores del Plan · conteos en vivo" />
       <div style={{ display: 'grid', gridTemplateColumns: '1.3fr 1fr', gap: 14 }}>
         <Card style={{ gap: 14 }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>

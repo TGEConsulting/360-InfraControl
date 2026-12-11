@@ -59,7 +59,7 @@ export function ImportModal({ nextNum, onClose, onImport, flash }) {
     <div role="dialog" aria-modal="true" aria-label="Importar hallazgos desde Excel" style={{ position: 'fixed', inset: 0, zIndex: 50, display: 'grid', placeItems: 'center', padding: 24, background: 'color-mix(in srgb,#0a0d10 55%,transparent)' }}>
       <div className="elev-lg" style={{ width: 'min(920px,100%)', maxHeight: '88vh', display: 'flex', flexDirection: 'column', background: 'var(--color-bg)', border: '1px solid var(--color-divider)' }}>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, padding: '16px 20px', borderBottom: '1px solid var(--color-divider)' }}>
-          <div><h3 style={{ margin: 0 }}>Importar hallazgos desde Excel</h3><div style={{ fontSize: 12, color: subtle, marginTop: 2 }}>Formato PR-MAN-21-F02 · el sistema asigna folio consecutivo automáticamente</div></div>
+          <div><h3 style={{ margin: 0 }}>Importar hallazgos desde Excel</h3><div style={{ fontSize: 12, color: subtle, marginTop: 2 }}>Formato de importación · el sistema asigna folio consecutivo automáticamente</div></div>
           <button className="btn btn-secondary btn-icon" aria-label="Cerrar" onClick={onClose}><Icon d="M18 6 6 18M6 6l12 12" size={16} sw={1.7} /></button>
         </div>
         <div className="ic-scroll" style={{ flex: 1, overflowY: 'auto', padding: 20 }}>
