@@ -3,6 +3,7 @@ import React from 'react';
 import { Icon } from './ui';
 import { NetworkArt } from './BrandArt';
 import Reveal from './Reveal';
+import ThemeToggle from './ThemeToggle';
 
 const MODULES = [
   { icon: 'M9 4H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2h-3M8 11h8M8 15h6M9 2h6a1 1 0 0 1 1 1v2a1 1 0 0 1-1 1H9a1 1 0 0 1-1-1V3a1 1 0 0 1 1-1z', title: 'Plan de infraestructura', text: 'Fuente única de verdad del plan: cada hallazgo con área, edificio, norma, prioridad y fecha programada.', items: ['Registro y filtros por estatus', 'Búsqueda por área, equipo o norma', 'Importación masiva desde Excel'] },
@@ -34,6 +35,7 @@ export default function Landing() {
         <nav className="lp-links" aria-label="Principal">
           <a href="#modulos">Módulos</a><a href="#flujo">Flujo</a><a href="#contacto">Contacto</a>
           <a className="lp-btn lp-btn-outline" href="/login">Iniciar sesión</a>
+          <ThemeToggle className="lp-theme" />
         </nav>
       </header>
 

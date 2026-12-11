@@ -166,3 +166,31 @@ html{scroll-behavior:smooth}
   .btn::after,.lp-btn::after{display:none}.ic-screen .card,.ic-login form{animation:none}
   .lp-js .lp-card,.lp-js .lp-steps li,.lp-js .lp-stats-grid>div{opacity:1;transform:none}
 }
+
+/* ───── Modo claro / oscuro global (<html data-theme>) ───── */
+:root{--logo-ink:#0d2b5e;color-scheme:light}
+[data-theme="dark"]{--logo-ink:#ffffff;color-scheme:dark}
+html,body{background:var(--color-bg);color:var(--color-text)}
+.lp-theme{display:inline-grid;place-items:center;width:40px;height:40px;border:1px solid rgba(255,255,255,.6);background:rgba(255,255,255,.06);color:#fff;cursor:pointer;transition:transform .2s,background-color .2s}
+.lp-theme:hover{background:rgba(255,255,255,.16);transform:rotate(14deg)}
+.lp-theme:focus-visible{outline:3px solid var(--lp-cyan);outline-offset:3px}
+/* Login / invitación: panel claro u oscuro según el tema */
+.ic-login-theme{position:absolute;top:16px;right:16px;z-index:2}
+.ic-login-card{background:rgba(255,255,255,.9)}
+[data-theme="dark"] .ic-login-card{background:rgba(10,13,36,.82)}
+html:not([data-theme="dark"]) .ic-login{background:radial-gradient(90% 120% at 85% 10%,#d4e3ff 0%,transparent 55%),linear-gradient(120deg,#f4f6fb 0%,#e6edfb 60%,#dcf2f5 100%);color:var(--color-text)}
+html:not([data-theme="dark"]) .ic-login .ic-art{opacity:.55}
+[data-theme="dark"] .ic-login{color:#e8ecf8}
+/* Landing en modo oscuro */
+[data-theme="dark"] .lp{--lp-ink:#e8ecf8;background:#0a0d24}
+[data-theme="dark"] .lp-alt{background:#0d1130}
+[data-theme="dark"] .lp-h2 em{color:#31cdd7}
+[data-theme="dark"] .lp-sub,[data-theme="dark"] .lp-card p,[data-theme="dark"] .lp-steps p{color:#b6bedb}
+[data-theme="dark"] .lp-card{background:#121639;border-color:#232a5c;box-shadow:none}
+[data-theme="dark"] .lp-card li{border-top-color:#232a5c}
+[data-theme="dark"] .lp-card li::before{border-color:#31cdd7}
+[data-theme="dark"] .lp-ico{background:#10284a;color:#31cdd7}
+[data-theme="dark"] .lp-card:hover .lp-ico{background:#31cdd7;color:#0a0d24}
+[data-theme="dark"] .lp-steps li{background:#121639;border-color:#232a5c}
+[data-theme="dark"] .lp-steps li span{background:#187ed9}
+[data-theme="dark"] .lp-card:hover{box-shadow:0 18px 38px -18px rgba(49,205,215,.45)}

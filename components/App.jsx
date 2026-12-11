@@ -6,6 +6,7 @@ import { Dashboard, Plan, Kanban, Tickets, Indicadores, Contratistas } from './s
 import { Detalle, Orden, Nuevo, otOf } from './screens2';
 import { ImportModal } from './ImportModal';
 import { Team } from './Team';
+import { useTheme } from './ThemeToggle';
 import { ROLES } from '@/lib/plans';
 
 const NAV = [
@@ -36,7 +37,7 @@ export default function App() {
   const [R, setR] = React.useState(null);
   const [me, setMe] = React.useState(null);
   const [route, setRoute] = React.useState('dashboard');
-  const [theme, setTheme] = React.useState('light');
+  const [theme, toggleTheme] = useTheme();
   const [selId, setSelId] = React.useState(null);
   const [filter, setFilter] = React.useState('todos');
   const [query, setQuery] = React.useState('');
@@ -53,7 +54,6 @@ export default function App() {
       setMe(m); return api('/api/hallazgos').then(setR);
     }).catch((e) => setError(e.message));
   }, []);
-  React.useEffect(() => { try { const t = localStorage.getItem('ic360-theme'); if (t) setTheme(t); } catch {} }, []);
 
   if (error) return <div style={{ padding: 40 }}>No se pudo cargar la base de datos: {error}</div>;
   if (!R || !me) return <div style={{ padding: 40, color: mix(72) }}>Cargando InfraControl 360…</div>;
@@ -92,7 +92,6 @@ export default function App() {
   };
   const exitEmpresa = async () => { try { await fetch('/api/admin/entrar', { method: 'DELETE' }); } finally { window.location.href = '/admin'; } };
   const logout = async () => { try { await fetch('/api/login', { method: 'DELETE' }); } finally { window.location.href = '/'; } };
-  const toggleTheme = () => setTheme((t) => { const n = t === 'dark' ? 'light' : 'dark'; try { localStorage.setItem('ic360-theme', n); } catch {} return n; });
 
   const q = query.toLowerCase();
   const view = R.filter((t) => {
@@ -104,10 +103,10 @@ export default function App() {
   const crumb = route === 'detalle' ? selR.id : route === 'orden' ? otOf(selR) : CRUMB[route];
 
   return (
-    <div data-theme={theme} style={{ display: 'flex', minHeight: '100vh', background: 'var(--color-bg)', color: 'var(--color-text)', fontFamily: 'var(--font-body)' }}>
+    <div style={{ display: 'flex', minHeight: '100vh', background: 'var(--color-bg)', color: 'var(--color-text)', fontFamily: 'var(--font-body)' }}>
       <aside style={{ width: 250, flex: 'none', background: 'var(--ic-sidebar)', borderRight: '1px solid var(--color-divider)', display: 'flex', flexDirection: 'column', position: 'sticky', top: 0, height: '100vh' }}>
         <div style={{ padding: '18px 16px 14px', borderBottom: '1px solid var(--color-divider)', display: 'flex', alignItems: 'center', gap: 11 }}>
-          <LogoMark size={36} dark={theme === 'dark'} style={{ flex: 'none' }} />
+          <LogoMark size={36} style={{ flex: 'none' }} />
           <div style={{ lineHeight: 1.1 }}>
             <div style={{ fontFamily: 'var(--font-heading)', fontWeight: 600, fontSize: 16, letterSpacing: '.01em' }}>InfraControl 360</div>
             <div style={{ fontSize: 11, letterSpacing: '.06em', textTransform: 'uppercase', color: mix(72) }}>{me.empresa.nombre}</div>

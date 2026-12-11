@@ -1,6 +1,7 @@
 'use client';
 import React from 'react';
 import Logo from '@/components/Logo';
+import ThemeToggle from '@/components/ThemeToggle';
 import { Corners } from '@/components/ui';
 import { NetworkArt } from '@/components/BrandArt';
 
@@ -27,11 +28,11 @@ export default function Invitacion({ params }) {
   };
   const lbl = { fontSize: 13, display: 'flex', flexDirection: 'column', gap: 6 };
   return (
-    <main className="ic-login" data-theme="dark">
+    <main className="ic-login"><ThemeToggle className="btn btn-secondary btn-icon ic-login-theme" />
       <NetworkArt seed={21} n={46} />
-      <form onSubmit={submit} className="card blueprint elev-lg" style={{ position: 'relative', width: 'min(420px,100%)', padding: 28, background: 'rgba(10,13,36,.82)', backdropFilter: 'blur(10px)', display: 'flex', flexDirection: 'column', gap: 14 }}>
+      <form onSubmit={submit} className="card blueprint elev-lg ic-login-card" style={{ position: 'relative', width: 'min(420px,100%)', padding: 28, backdropFilter: 'blur(10px)', display: 'flex', flexDirection: 'column', gap: 14 }}>
         <Corners />
-        <Logo dark height={50} />
+        <Logo height={50} />
         {fatal ? <div role="alert" style={{ fontSize: 14 }}>{fatal}. Pide una invitación nueva a tu administrador.</div> : !inv ? <div>Verificando invitación…</div> : (<>
           <div style={{ fontSize: 14 }}>Te invitaron {inv.empresa ? <>a <b>{inv.empresa}</b></> : 'como superadmin'} con el rol <b>{inv.rol}</b>. Crea tu acceso:</div>
           <label className="field" style={lbl}>Nombre completo<input className="input" autoFocus value={f.nombre} onChange={set('nombre')} /></label>

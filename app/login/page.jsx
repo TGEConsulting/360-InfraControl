@@ -1,5 +1,6 @@
 'use client';
 import Logo from '@/components/Logo';
+import ThemeToggle from '@/components/ThemeToggle';
 import React from 'react';
 import { Corners } from '@/components/ui';
 import { NetworkArt } from '@/components/BrandArt';
@@ -19,12 +20,12 @@ export default function Login() {
     setBusy(false);
   };
   return (
-    <main className="ic-login" data-theme="dark">
+    <main className="ic-login"><ThemeToggle className="btn btn-secondary btn-icon ic-login-theme" />
       <NetworkArt seed={21} n={46} />
-      <form onSubmit={submit} className="card blueprint elev-lg" style={{ position: 'relative', width: 'min(380px,100%)', padding: 28, background: 'rgba(10,13,36,.82)', backdropFilter: 'blur(10px)', display: 'flex', flexDirection: 'column', gap: 16 }}>
+      <form onSubmit={submit} className="card blueprint elev-lg ic-login-card" style={{ position: 'relative', width: 'min(380px,100%)', padding: 28, backdropFilter: 'blur(10px)', display: 'flex', flexDirection: 'column', gap: 16 }}>
         <Corners />
         <div style={{ display: 'flex', alignItems: 'center', gap: 11 }}>
-          <Logo dark height={50} />
+          <Logo height={50} />
           <div style={{ fontFamily: 'var(--font-heading)', fontWeight: 600, fontSize: 15, letterSpacing: '.04em', textTransform: 'uppercase', paddingLeft: 11, borderLeft: '1px solid var(--color-divider)', color: 'color-mix(in srgb,var(--color-text) 80%,transparent)' }}>InfraControl 360</div>
         </div>
         <label className="field" style={{ fontSize: 13, display: 'flex', flexDirection: 'column', gap: 6 }}>
