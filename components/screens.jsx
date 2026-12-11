@@ -125,14 +125,14 @@ export function Dashboard({ R, go }) {
 }
 
 // ───────── Plan
-export function Plan({ R, view, filter, setFilter, openTicket, go, openImport }) {
+export function Plan({ R, view, filter, setFilter, openTicket, go, openImport, canCreate = true, canImport = true }) {
   const opts = [['todos', 'Todos'], ['abiertos', 'Abiertos'], ['proceso', 'En proceso'], ['cerrados', 'Cerrados']];
   return (
     <section className="ic-screen" style={{ padding: '24px 28px 40px' }}>
       <PageHead title="Plan de Infraestructura" sub="Fuente única de verdad — cada hallazgo genera Ticket y Orden de Trabajo automáticamente">
         <div style={{ display: 'flex', gap: 8 }}>
-          <button className={hv} onClick={openImport}><Icon d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3" />Importar Excel</button>
-          <button className="btn btn-primary" onClick={() => go('nuevo')}><Icon d="M12 5v14M5 12h14" sw={1.8} />Registrar Hallazgo</button>
+          {canImport && canCreate && <button className={hv} onClick={openImport}><Icon d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3" />Importar Excel</button>}
+          {canCreate && <button className="btn btn-primary" onClick={() => go('nuevo')}><Icon d="M12 5v14M5 12h14" sw={1.8} />Registrar Hallazgo</button>}
         </div>
       </PageHead>
       <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', margin: '0 0 16px' }}>

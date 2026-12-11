@@ -3,7 +3,7 @@ import { COOKIE, verifyToken } from '@/lib/auth';
 
 export async function middleware(req) {
   const { pathname } = req.nextUrl;
-  if (pathname === '/' || pathname === '/login' || pathname === '/api/login' || pathname.startsWith('/landing/') || ['/icon.svg','/apple-icon.png','/manifest.webmanifest','/icon-192.png','/icon-512.png','/logo.svg','/logo-light.svg'].includes(pathname)) return NextResponse.next();
+  if (pathname === '/' || pathname.startsWith('/invitacion/') || pathname.startsWith('/api/invitaciones/') || pathname === '/login' || pathname === '/api/login' || pathname.startsWith('/landing/') || ['/icon.svg','/apple-icon.png','/manifest.webmanifest','/icon-192.png','/icon-512.png','/logo.svg','/logo-light.svg'].includes(pathname)) return NextResponse.next();
   if (await verifyToken(req.cookies.get(COOKIE)?.value)) return NextResponse.next();
   if (pathname.startsWith('/api/')) return NextResponse.json({ error: 'No autenticado' }, { status: 401 });
   return NextResponse.redirect(new URL('/login', req.url));

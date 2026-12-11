@@ -5,6 +5,8 @@ import { Icon, Corners, mix, Dialog } from './ui';
 import { Dashboard, Plan, Kanban, Tickets, Indicadores, Contratistas } from './screens';
 import { Detalle, Orden, Nuevo, otOf } from './screens2';
 import { ImportModal } from './ImportModal';
+import { Team } from './Team';
+import { ROLES } from '@/lib/plans';
 
 const NAV = [
   ['Operación', [
@@ -19,7 +21,7 @@ const NAV = [
     ['contratistas', 'Contratistas PIE', 'M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM22 21v-2a4 4 0 0 0-3-3.87M16 3.13A4 4 0 0 1 16 11'],
   ]],
 ];
-const CRUMB = { dashboard: 'Dashboard', plan: 'Plan de Infraestructura', kanban: 'Tablero Kanban', tickets: 'Tickets', nuevo: 'Nuevo Hallazgo', indicadores: 'Indicadores', contratistas: 'Contratistas PIE' };
+const CRUMB = { equipo: 'Equipo y accesos', dashboard: 'Dashboard', plan: 'Plan de Infraestructura', kanban: 'Tablero Kanban', tickets: 'Tickets', nuevo: 'Nuevo Hallazgo', indicadores: 'Indicadores', contratistas: 'Contratistas PIE' };
 const sectionLabel = { fontSize: 11, letterSpacing: '.12em', textTransform: 'uppercase', color: mix(72) };
 const navBase = { display: 'flex', alignItems: 'center', gap: 11, padding: '9px 16px', fontFamily: 'var(--font-heading)', fontWeight: 600, fontSize: 14.5, letterSpacing: '.01em', cursor: 'pointer', borderLeft: '2px solid transparent', background: 'none', border: 0, borderLeftWidth: 2, borderLeftStyle: 'solid', width: '100%', textAlign: 'left' };
 
@@ -32,6 +34,7 @@ async function api(path, opts) {
 
 export default function App() {
   const [R, setR] = React.useState(null);
+  const [me, setMe] = React.useState(null);
   const [route, setRoute] = React.useState('dashboard');
   const [theme, setTheme] = React.useState('light');
   const [selId, setSelId] = React.useState(null);
@@ -44,11 +47,16 @@ export default function App() {
   const timer = React.useRef(null);
 
   const flash = (m) => { setToast(m); clearTimeout(timer.current); timer.current = setTimeout(() => setToast(''), 4200); };
-  React.useEffect(() => { api('/api/hallazgos').then(setR).catch((e) => setError(e.message)); }, []);
+  React.useEffect(() => {
+    api('/api/me').then((m) => {
+      if (m.user.rol === 'superadmin') { window.location.href = '/admin'; return; }
+      setMe(m); return api('/api/hallazgos').then(setR);
+    }).catch((e) => setError(e.message));
+  }, []);
   React.useEffect(() => { try { const t = localStorage.getItem('ic360-theme'); if (t) setTheme(t); } catch {} }, []);
 
   if (error) return <div style={{ padding: 40 }}>No se pudo cargar la base de datos: {error}</div>;
-  if (!R) return <div style={{ padding: 40, color: mix(72) }}>Cargando InfraControl 360…</div>;
+  if (!R || !me) return <div style={{ padding: 40, color: mix(72) }}>Cargando InfraControl 360…</div>;
 
   const go = (r) => setRoute(r);
   const selR = R.find((x) => x.id === selId) || R[0];
@@ -70,7 +78,7 @@ export default function App() {
     },
     toggleCheck: (id, i) => { const r = R.find((x) => x.id === id); patch(id, { checklist: r.checklist.map((c, k) => (k === i ? { ...c, done: !c.done } : c)) }); },
     setPrio: (id, prio) => patch(id, { prio }, 'Prioridad actualizada a ' + prio),
-    addComment: (id, text) => { const r = R.find((x) => x.id === id); patch(id, { comments: [...r.comments, { text, user: 'Jefe de Mantenimiento', time: 'ahora' }] }); },
+    addComment: (id, text) => { const r = R.find((x) => x.id === id); patch(id, { comments: [...r.comments, { text, user: me.user.nombre, time: 'ahora' }] }); },
     reject: (id) => setDlg({ kind: 'reject', id }),
     doReject: (id, m) => { if (m && m.trim()) patch(id, { estatus: 'En proceso', validacion: { estado: 'Rechazada', motivo: m.trim() } }, 'Validación rechazada — OT regresada a En ejecución'); },
   };
@@ -82,7 +90,6 @@ export default function App() {
     try { const out = await api('/api/hallazgos', { method: 'POST', body: JSON.stringify({ hallazgos: rows }) }); setR((rs) => [...rs, ...out]); setImportOpen(false); flash(out.length + ' hallazgos importados con folio consecutivo del sistema'); }
     catch (e) { flash('No se pudo importar: ' + e.message); }
   };
-  const reset = async () => { setDlg(null); try { setR(await api('/api/hallazgos', { method: 'DELETE' })); setRoute('dashboard'); flash('Datos restablecidos a los 7 hallazgos originales'); } catch (e) { flash(e.message); } };
   const logout = async () => { try { await fetch('/api/login', { method: 'DELETE' }); } finally { window.location.href = '/'; } };
   const toggleTheme = () => setTheme((t) => { const n = t === 'dark' ? 'light' : 'dark'; try { localStorage.setItem('ic360-theme', n); } catch {} return n; });
 
@@ -102,11 +109,11 @@ export default function App() {
           <LogoMark size={36} dark={theme === 'dark'} style={{ flex: 'none' }} />
           <div style={{ lineHeight: 1.1 }}>
             <div style={{ fontFamily: 'var(--font-heading)', fontWeight: 600, fontSize: 16, letterSpacing: '.01em' }}>InfraControl 360</div>
-            <div style={{ fontSize: 11, letterSpacing: '.06em', textTransform: 'uppercase', color: mix(72) }}>Infra</div>
+            <div style={{ fontSize: 11, letterSpacing: '.06em', textTransform: 'uppercase', color: mix(72) }}>{me.empresa.nombre}</div>
           </div>
         </div>
         <nav className="ic-scroll" style={{ flex: 1, overflowY: 'auto', padding: '10px 0', display: 'flex', flexDirection: 'column', gap: 1 }}>
-          {NAV.map(([sec, items]) => (<React.Fragment key={sec}>
+          {NAV.map(([sec, items]) => [sec, items.filter(([k]) => k === 'dashboard' || me.empresa.secciones.includes(k === 'orden' ? 'orden' : k))]).filter(([, items]) => items.length).map(([sec, items]) => (<React.Fragment key={sec}>
             <div style={{ ...sectionLabel, padding: '8px 16px 4px' }}>{sec}</div>
             {items.map(([k, label, d]) => {
               const on = active === k;
@@ -115,14 +122,16 @@ export default function App() {
                 <Icon d={d} size={17} sw={1.5} /><span>{label}</span></button>);
             })}
           </React.Fragment>))}
-          <div style={{ ...sectionLabel, padding: '12px 16px 4px' }}>Sistema</div>
-          <button className="ic-hover" onClick={() => setDlg({ kind: 'reset' })} style={{ ...navBase, color: mix(72) }}><Icon d="M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5" size={17} sw={1.5} /><span>Restablecer datos</span></button>
+          {me.perms.usuarios && (<>
+            <div style={{ ...sectionLabel, padding: '12px 16px 4px' }}>Administración</div>
+            <button className="ic-hover" aria-current={active === 'equipo' ? 'page' : undefined} onClick={() => go('equipo')} style={{ ...navBase, color: active === 'equipo' ? 'var(--color-accent-700)' : mix(78), background: active === 'equipo' ? 'color-mix(in srgb,var(--color-accent) 13%,transparent)' : 'none', borderLeftColor: active === 'equipo' ? 'var(--color-accent)' : 'transparent' }}><Icon d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM22 21v-2a4 4 0 0 0-3-3.87M16 3.13A4 4 0 0 1 16 11" size={17} sw={1.5} /><span>Equipo y accesos</span></button>
+          </>)}
         </nav>
         <div style={{ padding: '12px 16px', borderTop: '1px solid var(--color-divider)', display: 'flex', alignItems: 'center', gap: 10 }}>
-          <div style={{ width: 32, height: 32, borderRadius: '50%', background: 'var(--color-accent)', color: 'var(--color-bg)', display: 'grid', placeItems: 'center', fontFamily: 'var(--font-heading)', fontWeight: 600, fontSize: 13, flex: 'none' }}>JM</div>
+          <div style={{ width: 32, height: 32, borderRadius: '50%', background: 'var(--color-accent)', color: 'var(--color-bg)', display: 'grid', placeItems: 'center', fontFamily: 'var(--font-heading)', fontWeight: 600, fontSize: 13, flex: 'none' }}>{me.user.nombre.split(' ').map((w) => w[0]).slice(0, 2).join('').toUpperCase()}</div>
           <div style={{ lineHeight: 1.15, minWidth: 0 }}>
-            <div style={{ fontSize: 13, fontWeight: 500, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>Jefe de Mantenimiento</div>
-            <div style={{ fontSize: 12, color: mix(72) }}>Gestión de infraestructura</div>
+            <div style={{ fontSize: 13, fontWeight: 500, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{me.user.nombre}</div>
+            <div style={{ fontSize: 12, color: mix(72) }}>{ROLES[me.user.rol]}</div>
           </div>
         </div>
       </aside>
@@ -140,7 +149,7 @@ export default function App() {
             </div>
           </div>
           <div style={{ flex: 1 }} />
-          <button className="btn btn-primary" onClick={() => go('nuevo')}><Icon d="M12 5v14M5 12h14" sw={1.8} />Nuevo Hallazgo</button>
+          {me.perms.crear && <button className="btn btn-primary" onClick={() => go('nuevo')}><Icon d="M12 5v14M5 12h14" sw={1.8} />Nuevo Hallazgo</button>}
           <button className="btn btn-secondary" onClick={logout}>Salir</button>
           <button className="btn btn-secondary btn-icon" onClick={toggleTheme} title="Cambiar tema" aria-label="Cambiar tema">
             <Icon size={17} d={theme === 'dark' ? 'M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4' : 'M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z'} />
@@ -149,7 +158,7 @@ export default function App() {
 
         <main className="ic-scroll" style={{ flex: 1, overflowY: 'auto' }}>
           {route === 'dashboard' && <Dashboard R={R} go={go} />}
-          {route === 'plan' && <Plan R={R} view={view} filter={filter} setFilter={setFilter} openTicket={openTicket} go={go} openImport={() => setImportOpen(true)} />}
+          {route === 'plan' && <Plan R={R} view={view} filter={filter} setFilter={setFilter} openTicket={openTicket} go={go} openImport={() => setImportOpen(true)} canCreate={me.perms.crear} canImport={me.empresa.secciones.includes('importar')} />}
           {route === 'kanban' && <Kanban R={R} openTicket={openTicket} setStatus={actions.setStatus} />}
           {route === 'tickets' && <Tickets view={view} openTicket={openTicket} />}
           {route === 'detalle' && <Detalle key={selR.id} r={selR} go={go} actions={actions} />}
@@ -157,7 +166,7 @@ export default function App() {
           {route === 'nuevo' && <Nuevo go={go} onCreate={create} />}
           {route === 'indicadores' && <Indicadores R={R} />}
           {route === 'contratistas' && <Contratistas R={R} />}
-          {dlg?.kind === 'reset' && <Dialog title="Restablecer datos" onCancel={() => setDlg(null)} onOk={reset} okLabel="Restablecer"><p style={{ margin: 0, fontSize: 14 }}>¿Restablecer los datos a los 7 hallazgos originales? Se borrarán los hallazgos agregados.</p></Dialog>}
+          {route === 'equipo' && me.perms.usuarios && <Team me={me} flash={flash} />}
           {dlg?.kind === 'reject' && <Dialog title="Rechazar validación" onCancel={() => setDlg(null)} onOk={() => { actions.doReject(dlg.id, dlg.text); setDlg(null); }} okLabel="Rechazar" okDisabled={!dlg.text?.trim()}><label className="field" style={{ fontSize: 13 }}>Motivo de rechazo de la validación<textarea className="input" autoFocus rows={3} value={dlg.text || ''} onChange={(e) => setDlg({ ...dlg, text: e.target.value })} /></label></Dialog>}
           {importOpen && <ImportModal nextNum={nextNum} onClose={() => setImportOpen(false)} onImport={doImport} flash={flash} />}
           {toast && (
