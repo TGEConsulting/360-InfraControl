@@ -17,35 +17,33 @@ async function call(path, opts) {
 const th = { textAlign: 'left', padding: '8px 10px', fontSize: 12, letterSpacing: '.06em', textTransform: 'uppercase', color: mix(72), fontWeight: 600 };
 const td = { padding: '10px', borderTop: '1px solid var(--color-divider)', fontSize: 13.5, verticalAlign: 'top' };
 
-// Estado de una sección para una empresa: 'paquete' (según su paquete), 'activar' (extra) o 'quitar'.
-const stateOf = (e, s) => (e.secciones_extra.includes(s) ? 'activar' : e.secciones_quitadas.includes(s) ? 'quitar' : 'paquete');
-
+// Cada empresa tiene SU lista de secciones. El paquete es solo una plantilla que se puede aplicar.
 function EmpresaPanel({ e, planes, reload, flash }) {
   const [det, setDet] = React.useState(null);
+  const [tpl, setTpl] = React.useState(e.plan_id);
   const plan = planes.find((p) => p.id === e.plan_id);
+  const custom = plan && (plan.secciones.length !== e.secciones.length || plan.secciones.some((x) => !e.secciones.includes(x)));
   const loadDet = React.useCallback(() => call('/api/admin/empresas/' + e.id).then(setDet), [e.id]);
   React.useEffect(() => { loadDet().catch((x) => flash(x.message)); }, [loadDet, flash]);
   const save = async (body, msg) => { try { await call('/api/admin/empresas/' + e.id, { method: 'PATCH', body: JSON.stringify(body) }); await reload(); flash(msg); } catch (x) { flash(x.message); } };
-  const setSec = (s, v) => save({
-    secciones_extra: v === 'activar' ? [...new Set([...e.secciones_extra, s])] : e.secciones_extra.filter((x) => x !== s),
-    secciones_quitadas: v === 'quitar' ? [...new Set([...e.secciones_quitadas, s])] : e.secciones_quitadas.filter((x) => x !== s),
-  }, 'Secciones actualizadas');
+  const toggle = (k, on) => save({ secciones: Object.keys(SECCIONES).filter((s) => (s === k ? on : e.secciones.includes(s))) }, on ? 'Sección activada' : 'Sección desactivada');
   return (
     <div style={{ padding: 16, background: mix(4), display: 'grid', gap: 18 }}>
       <div>
-        <Kicker>Secciones habilitadas</Kicker>
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill,minmax(250px,1fr))', gap: 8, marginTop: 8 }}>
-          {Object.entries(SECCIONES).map(([k, label]) => {
-            const st = stateOf(e, k), enPaquete = plan?.secciones.includes(k);
-            const activa = st === 'activar' || (st === 'paquete' && enPaquete);
-            return (<label key={k} className="field" style={{ fontSize: 13, display: 'flex', gap: 8, alignItems: 'center', justifyContent: 'space-between' }}>
-              <span>{activa ? '● ' : '○ '}{label}</span>
-              <select className="input" aria-label={'Sección ' + label} value={st} onChange={(ev) => setSec(k, ev.target.value)} style={{ width: 150 }}>
-                <option value="paquete">Según paquete{enPaquete ? ' (sí)' : ' (no)'}</option>
-                <option value="activar">Activar</option><option value="quitar">Quitar</option>
-              </select>
-            </label>);
-          })}
+        <Kicker>Secciones de {e.nombre}{custom ? ' · personalizado' : ''}</Kicker>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill,minmax(230px,1fr))', gap: 6, marginTop: 8 }}>
+          {Object.entries(SECCIONES).map(([k, label]) => (
+            <label key={k} style={{ display: 'flex', gap: 10, alignItems: 'center', padding: '8px 10px', border: '1px solid var(--color-divider)', fontSize: 14, cursor: 'pointer' }}>
+              <input type="checkbox" checked={e.secciones.includes(k)} onChange={(ev) => toggle(k, ev.target.checked)} />{label}
+            </label>
+          ))}
+        </div>
+        <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'flex-end', marginTop: 12 }}>
+          <label className="field" style={{ fontSize: 13 }}>Paquete base (plantilla)
+            <select className="input" value={tpl} onChange={(ev) => setTpl(ev.target.value)}>{planes.map((p) => <option key={p.id} value={p.id}>{p.nombre} · {p.secciones.length} secciones</option>)}</select>
+          </label>
+          <button className="btn btn-secondary" onClick={() => save({ plan_id: tpl }, 'Paquete aplicado a ' + e.nombre)}>Aplicar a esta empresa</button>
+          <span style={{ fontSize: 12, color: mix(72) }}>Reemplaza las secciones de esta empresa por las del paquete. No afecta a otras.</span>
         </div>
       </div>
       <div>
@@ -63,7 +61,6 @@ function EmpresaPanel({ e, planes, reload, flash }) {
 
 export default function Admin() {
   const [d, setD] = React.useState(null);
-  const [tab, setTab] = React.useState('empresas');
   const [open, setOpen] = React.useState(null);
   const [nueva, setNueva] = React.useState({ nombre: '', plan_id: 'basico', adminEmail: '' });
   const [link, setLink] = React.useState('');
@@ -80,7 +77,6 @@ export default function Admin() {
     catch (e) { flash(e.message); }
   };
   const patchEmpresa = async (id, body, msg) => { try { await call('/api/admin/empresas/' + id, { method: 'PATCH', body: JSON.stringify(body) }); await reload(); flash(msg); } catch (e) { flash(e.message); } };
-  const savePlan = async (p, secciones) => { try { await call('/api/admin/planes', { method: 'PATCH', body: JSON.stringify({ id: p.id, secciones }) }); await reload(); flash('Paquete actualizado'); } catch (e) { flash(e.message); } };
   const entrar = async (id) => { try { await call('/api/admin/entrar', { method: 'POST', body: JSON.stringify({ empresa_id: id }) }); window.location.href = '/app'; } catch (e) { flash(e.message); } };
   const logout = async () => { try { await fetch('/api/login', { method: 'DELETE' }); } finally { window.location.href = '/'; } };
 
@@ -94,16 +90,13 @@ export default function Admin() {
         <button className="btn btn-secondary" onClick={logout}>Salir</button>
       </header>
       <main style={{ padding: '24px 28px 60px', maxWidth: 1180, margin: '0 auto' }}>
-        <PageHead title="Administración de empresas" sub="Altas, paquetes y secciones habilitadas por empresa" />
-        <div role="tablist" style={{ display: 'flex', gap: 8, marginBottom: 16 }}>
-          {[['empresas', 'Empresas'], ['paquetes', 'Paquetes']].map(([k, l]) => <button key={k} role="tab" aria-selected={tab === k} className={tab === k ? 'btn btn-primary' : 'btn btn-secondary'} onClick={() => setTab(k)}>{l}</button>)}
-        </div>
-        {!d ? <div style={{ color: mix(72) }}>Cargando…</div> : tab === 'empresas' ? (<>
+        <PageHead title="Administración de empresas" sub="Altas, secciones habilitadas y accesos, empresa por empresa" />
+        {!d ? <div style={{ color: mix(72) }}>Cargando…</div> : (<>
           <Card style={{ padding: 18, marginBottom: 16 }}>
             <Kicker>Nueva empresa</Kicker>
             <form onSubmit={crear} style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'flex-end', marginTop: 10 }}>
               <label className="field" style={{ fontSize: 13, flex: '1 1 220px' }}>Nombre<input className="input" value={nueva.nombre} onChange={(e) => setNueva({ ...nueva, nombre: e.target.value })} /></label>
-              <label className="field" style={{ fontSize: 13 }}>Paquete<select className="input" value={nueva.plan_id} onChange={(e) => setNueva({ ...nueva, plan_id: e.target.value })}>{d.planes.map((p) => <option key={p.id} value={p.id}>{p.nombre}</option>)}</select></label>
+              <label className="field" style={{ fontSize: 13 }}>Paquete base<select className="input" value={nueva.plan_id} onChange={(e) => setNueva({ ...nueva, plan_id: e.target.value })}>{d.planes.map((p) => <option key={p.id} value={p.id}>{p.nombre}</option>)}</select></label>
               <label className="field" style={{ fontSize: 13, flex: '1 1 220px' }}>Correo del administrador (opcional)<input className="input" type="email" value={nueva.adminEmail} onChange={(e) => setNueva({ ...nueva, adminEmail: e.target.value })} /></label>
               <button className="btn btn-primary" disabled={nueva.nombre.trim().length < 2}>Crear y generar invitación</button>
             </form>
@@ -115,11 +108,11 @@ export default function Admin() {
           <Card style={{ padding: 18, overflowX: 'auto' }}>
             <Kicker>Empresas ({d.empresas.length})</Kicker>
             <table style={{ width: '100%', borderCollapse: 'collapse', marginTop: 8 }}>
-              <thead><tr><th style={th}>Empresa</th><th style={th}>Paquete</th><th style={th}>Usuarios</th><th style={th}>Hallazgos</th><th style={th}>Estado</th><th style={th} /></tr></thead>
+              <thead><tr><th style={th}>Empresa</th><th style={th}>Secciones</th><th style={th}>Usuarios</th><th style={th}>Hallazgos</th><th style={th}>Estado</th><th style={th} /></tr></thead>
               <tbody>{d.empresas.map((e) => (<React.Fragment key={e.id}>
                 <tr>
                   <td style={td}><b>{e.nombre}</b></td>
-                  <td style={td}><select className="input" aria-label={'Paquete de ' + e.nombre} value={e.plan_id} onChange={(ev) => patchEmpresa(e.id, { plan_id: ev.target.value }, 'Paquete cambiado')}>{d.planes.map((p) => <option key={p.id} value={p.id}>{p.nombre}</option>)}</select></td>
+                  <td style={td}>{e.secciones.length} de {Object.keys(SECCIONES).length}<div style={{ fontSize: 12, color: mix(72) }}>Base: {d.planes.find((p) => p.id === e.plan_id)?.nombre}</div></td>
                   <td style={td}>{e.usuarios}</td><td style={td}>{e.hallazgos}</td>
                   <td style={td}>{e.activa ? 'Activa' : 'Suspendida'}</td>
                   <td style={{ ...td, whiteSpace: 'nowrap' }}>
@@ -132,21 +125,7 @@ export default function Admin() {
               </React.Fragment>))}</tbody>
             </table>
           </Card>
-        </>) : (
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(280px,1fr))', gap: 16 }}>
-            {d.planes.map((p) => (
-              <Card key={p.id} style={{ padding: 18 }}>
-                <Kicker>{p.nombre}</Kicker>
-                <div style={{ fontSize: 12, color: mix(72), margin: '4px 0 10px' }}>{d.empresas.filter((e) => e.plan_id === p.id).length} empresa(s) · los cambios aplican a todas</div>
-                {Object.entries(SECCIONES).map(([k, l]) => (
-                  <label key={k} style={{ display: 'flex', gap: 8, alignItems: 'center', padding: '5px 0', fontSize: 13.5 }}>
-                    <input type="checkbox" checked={p.secciones.includes(k)} onChange={(e) => savePlan(p, e.target.checked ? [...p.secciones, k] : p.secciones.filter((x) => x !== k))} />{l}
-                  </label>
-                ))}
-              </Card>
-            ))}
-          </div>
-        )}
+        </>)}
       </main>
       {confirm && <Dialog title="Suspender empresa" onCancel={() => setConfirm(null)} onOk={() => { patchEmpresa(confirm.id, { activa: false }, 'Empresa suspendida'); setConfirm(null); }} okLabel="Suspender"><p style={{ margin: 0, fontSize: 14 }}>¿Suspender a {confirm.nombre}? Sus usuarios no podrán entrar hasta que la reactives. No se borra ningún dato.</p></Dialog>}
       {toast && <div role="status" style={{ position: 'fixed', bottom: 24, right: 24, zIndex: 60, background: 'var(--color-accent-700)', color: '#fff', padding: '12px 18px', boxShadow: 'var(--shadow-lg)', fontSize: 13.5, fontFamily: 'var(--font-heading)', fontWeight: 600, maxWidth: 380 }}>{toast}</div>}

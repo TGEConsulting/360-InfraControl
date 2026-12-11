@@ -16,17 +16,24 @@ export async function GET(_req, { params }) {
   return NextResponse.json({ usuarios, invitaciones });
 }
 
-// PATCH { nombre?, plan_id?, secciones_extra?, secciones_quitadas?, activa? }
+// PATCH { nombre?, secciones?, plan_id?, activa? }
+// - secciones: lista propia de la empresa (se gestiona empresa por empresa).
+// - plan_id: aplica ese paquete como plantilla: reemplaza las secciones de ESTA empresa por las del paquete.
 export async function PATCH(req, { params }) {
   const { res } = await requireSuper();
   if (res) return res;
   if (!UUID.test(params.id)) return NextResponse.json({ error: 'no encontrada' }, { status: 404 });
   const b = await req.json().catch(() => ({}));
-  if (b.plan_id !== undefined) { const [p] = await sql`SELECT id FROM planes WHERE id = ${b.plan_id}`; if (!p) return NextResponse.json({ error: 'Paquete inválido' }, { status: 400 }); }
+  let planId = null, secciones = secs(b.secciones);
+  if (b.plan_id !== undefined) {
+    const [p] = await sql`SELECT id, secciones FROM planes WHERE id = ${String(b.plan_id)}`;
+    if (!p) return NextResponse.json({ error: 'Paquete inválido' }, { status: 400 });
+    planId = p.id; secciones = p.secciones;
+  }
+  if (secciones && !secciones.length) return NextResponse.json({ error: 'La empresa necesita al menos una sección' }, { status: 400 });
   const nombre = typeof b.nombre === 'string' && b.nombre.trim().length >= 2 ? b.nombre.trim() : null;
-  const rows = await sql`UPDATE empresas SET nombre = COALESCE(${nombre}, nombre), plan_id = COALESCE(${b.plan_id ?? null}, plan_id),
-    secciones_extra = COALESCE(${secs(b.secciones_extra)}::text[], secciones_extra), secciones_quitadas = COALESCE(${secs(b.secciones_quitadas)}::text[], secciones_quitadas),
-    activa = COALESCE(${typeof b.activa === 'boolean' ? b.activa : null}, activa) WHERE id = ${params.id}
-    RETURNING id, nombre, plan_id, secciones_extra, secciones_quitadas, activa`;
+  const rows = await sql`UPDATE empresas SET nombre = COALESCE(${nombre}, nombre), plan_id = COALESCE(${planId}, plan_id),
+    secciones = COALESCE(${secciones}::text[], secciones), activa = COALESCE(${typeof b.activa === 'boolean' ? b.activa : null}, activa)
+    WHERE id = ${params.id} RETURNING id, nombre, plan_id, secciones, activa`;
   return rows.length ? NextResponse.json(rows[0]) : NextResponse.json({ error: 'no encontrada' }, { status: 404 });
 }
