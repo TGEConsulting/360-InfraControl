@@ -235,3 +235,4 @@ html:not([data-theme="dark"]) .ic-login .ic-art{opacity:.55}
 }
 @media (prefers-reduced-motion:reduce){.ic-side{transition:none}}
 .ic-login-card{box-sizing:border-box;max-width:100%}
+.blueprint>.corner{display:none!important}
