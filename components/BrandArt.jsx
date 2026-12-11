@@ -11,44 +11,44 @@ function build(seed, n) {
   const r = rng(seed);
   const pts = Array.from({ length: n }, (_, i) => ({ x: 120 + Math.pow(r(), 0.8) * (W - 90), y: 14 + r() * (H - 28), red: false, i }));
   pts.forEach((p) => { if (p.x > W * 0.74 && p.y > H * 0.5 && r() > 0.25) p.red = true; });
+  // Campo de flujo suave: cada nodo tiene una tangente; las curvas salen y llegan siguiendo esa tangente (sin ángulos).
+  const tang = (p) => { const a = Math.sin(p.x / 190) * 0.8 + Math.cos(p.y / 95) * 0.55; return { x: Math.cos(a), y: Math.sin(a) }; };
   const edges = new Set();
   pts.forEach((a) => {
-    pts.map((b) => ({ b, d: Math.hypot(a.x - b.x, a.y - b.y) })).filter((o) => o.b !== a).sort((u, v) => u.d - v.d).slice(0, 3).forEach((o) => edges.add(a.i < o.b.i ? `${a.i}-${o.b.i}` : `${o.b.i}-${a.i}`));
+    pts.map((b) => ({ b, d: Math.hypot(a.x - b.x, a.y - b.y) })).filter((o) => o.b !== a && o.d < 150).sort((u, v) => u.d - v.d).slice(0, 2).forEach((o) => edges.add(a.i < o.b.i ? `${a.i}-${o.b.i}` : `${o.b.i}-${a.i}`));
   });
-  const curve = (a, b, k) => {
-    const mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2, dx = b.x - a.x, dy = b.y - a.y, len = Math.hypot(dx, dy) || 1;
-    const off = len * 0.2 * (k % 2 ? 1 : -1);
-    return `M${a.x.toFixed(1)} ${a.y.toFixed(1)}Q${(mx - (dy / len) * off).toFixed(1)} ${(my + (dx / len) * off).toFixed(1)} ${b.x.toFixed(1)} ${b.y.toFixed(1)}`;
+  const curve = (a, b) => {
+    const len = Math.hypot(b.x - a.x, b.y - a.y) || 1, ta = tang(a), tb = tang(b);
+    const sa = Math.sign(ta.x * (b.x - a.x) + ta.y * (b.y - a.y)) || 1, sb = Math.sign(tb.x * (b.x - a.x) + tb.y * (b.y - a.y)) || 1;
+    const k = len * 0.42, f = (v) => v.toFixed(1);
+    return `M${f(a.x)} ${f(a.y)}C${f(a.x + sa * ta.x * k)} ${f(a.y + sa * ta.y * k)} ${f(b.x - sb * tb.x * k)} ${f(b.y - sb * tb.y * k)} ${f(b.x)} ${f(b.y)}`;
   };
-  const lines = [...edges].map((e, k) => { const [i, j] = e.split('-').map(Number); return { d: curve(pts[i], pts[j], k + i), red: (pts[i].red && pts[j].red) || (pts[i].red !== pts[j].red && k % 3 === 0) }; });
-  const facets = [];
-  for (let k = 0; k < 9; k++) {
-    const a = pts[Math.floor(r() * n)];
-    const near = pts.filter((b) => b !== a).map((b) => ({ b, d: Math.hypot(a.x - b.x, a.y - b.y) })).sort((u, v) => u.d - v.d).slice(0, 2);
-    if (near.length === 2) { const [b, c] = [near[0].b, near[1].b]; facets.push({ d: `M${a.x.toFixed(1)} ${a.y.toFixed(1)}Q${((a.x + b.x) / 2 + 6).toFixed(1)} ${((a.y + b.y) / 2 - 6).toFixed(1)} ${b.x.toFixed(1)} ${b.y.toFixed(1)}Q${((b.x + c.x) / 2 - 6).toFixed(1)} ${((b.y + c.y) / 2 + 6).toFixed(1)} ${c.x.toFixed(1)} ${c.y.toFixed(1)}Q${((c.x + a.x) / 2 + 5).toFixed(1)} ${((c.y + a.y) / 2 + 5).toFixed(1)} ${a.x.toFixed(1)} ${a.y.toFixed(1)}Z`, red: a.red }); }
-  }
-  return { pts, lines, facets };
+  const lines = [...edges].map((e, k) => { const [i, j] = e.split('-').map(Number); return { d: curve(pts[i], pts[j]), red: (pts[i].red && pts[j].red) || (pts[i].red !== pts[j].red && k % 3 === 0) }; });
+  // Manchas de luz difusas (en lugar de facetas triangulares)
+  const glows = Array.from({ length: 5 }, () => { const a = pts[Math.floor(r() * n)]; return { x: a.x, y: a.y, r: 38 + r() * 34, red: a.red }; });
+  return { pts, lines, glows };
 }
 
 export function NetworkArt({ seed = 7, n = 30, style }) {
-  const { pts, lines, facets } = React.useMemo(() => build(seed, n), [seed, n]);
+  const { pts, lines, glows } = React.useMemo(() => build(seed, n), [seed, n]);
   const id = `na${seed}`;
   return (
     <svg className="ic-art" viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="xMaxYMid slice" aria-hidden="true" focusable="false" style={style}>
       <defs>
         <linearGradient id={`${id}c`} x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor={BRAND.cyan} /><stop offset="1" stopColor={BRAND.blue} /></linearGradient>
         <linearGradient id={`${id}r`} x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor={BRAND.red} /><stop offset="1" stopColor={BRAND.amber} /></linearGradient>
-        <filter id={`${id}g`} x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="2.4" /></filter>
+        <filter id={`${id}g`} x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="3.6" /></filter>
+        <filter id={`${id}b`} x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="14" /></filter>
       </defs>
       <g fill="none" strokeLinecap="round" strokeLinejoin="round">
-        {facets.map((f, i) => <path key={'f' + i} d={f.d} fill={`url(#${id}${f.red ? 'r' : 'c'})`} opacity="0.1" />)}
-        <g filter={`url(#${id}g)`} opacity="0.65">{lines.map((l, i) => <path key={'g' + i} d={l.d} stroke={`url(#${id}${l.red ? 'r' : 'c'})`} strokeWidth="2.4" />)}</g>
-        {lines.map((l, i) => <path key={'l' + i} d={l.d} stroke={`url(#${id}${l.red ? 'r' : 'c'})`} strokeWidth="1" opacity="0.9" />)}
+        <g filter={`url(#${id}b)`}>{glows.map((g, i) => <circle key={'b' + i} cx={g.x.toFixed(1)} cy={g.y.toFixed(1)} r={g.r.toFixed(1)} fill={g.red ? BRAND.red : BRAND.blue} opacity="0.14" />)}</g>
+        <g filter={`url(#${id}g)`} opacity="0.4">{lines.map((l, i) => <path key={'g' + i} d={l.d} stroke={`url(#${id}${l.red ? 'r' : 'c'})`} strokeWidth="3" />)}</g>
+        {lines.map((l, i) => <path key={'l' + i} d={l.d} stroke={`url(#${id}${l.red ? 'r' : 'c'})`} strokeWidth="0.8" opacity="0.7" />)}
       </g>
       {pts.map((p, i) => (
         <g key={'p' + i} className="ic-node" style={{ animationDelay: `${(i % 7) * 0.6}s` }}>
-          <circle cx={p.x.toFixed(1)} cy={p.y.toFixed(1)} r="5" fill={p.red ? BRAND.red : BRAND.cyan} opacity="0.22" filter={`url(#${id}g)`} />
-          <circle cx={p.x.toFixed(1)} cy={p.y.toFixed(1)} r={i % 5 === 0 ? 2.6 : 1.8} fill={i % 9 === 0 ? BRAND.amber : p.red ? BRAND.red : BRAND.cyan} />
+          <circle cx={p.x.toFixed(1)} cy={p.y.toFixed(1)} r="6" fill={p.red ? BRAND.red : BRAND.cyan} opacity="0.2" filter={`url(#${id}g)`} />
+          <circle cx={p.x.toFixed(1)} cy={p.y.toFixed(1)} r={i % 5 === 0 ? 2.2 : 1.5} fill={i % 9 === 0 ? BRAND.amber : p.red ? BRAND.red : BRAND.cyan} />
         </g>
       ))}
       <g fill={BRAND.amber} opacity="0.35" fontFamily="var(--font-heading), monospace" fontSize="13">
