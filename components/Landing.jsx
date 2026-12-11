@@ -2,6 +2,7 @@ import Logo from './Logo';
 import React from 'react';
 import { Icon } from './ui';
 import { NetworkArt } from './BrandArt';
+import Reveal from './Reveal';
 
 const MODULES = [
   { icon: 'M9 4H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2h-3M8 11h8M8 15h6M9 2h6a1 1 0 0 1 1 1v2a1 1 0 0 1-1 1H9a1 1 0 0 1-1-1V3a1 1 0 0 1 1-1z', title: 'Plan de infraestructura', text: 'Fuente única de verdad del plan: cada hallazgo con área, edificio, norma, prioridad y fecha programada.', items: ['Registro y filtros por estatus', 'Búsqueda por área, equipo o norma', 'Importación masiva desde Excel'] },
@@ -24,6 +25,7 @@ const STATS = [['4', 'estatus de flujo'], ['7', 'puntos de checklist por orden']
 export default function Landing() {
   return (
     <div className="lp">
+      <Reveal />
       <header className="lp-nav">
         <a className="lp-brand" href="/" aria-label="InfraControl 360">
           <Logo dark height={62} />
