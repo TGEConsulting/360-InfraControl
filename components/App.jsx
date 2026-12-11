@@ -49,7 +49,7 @@ export default function App() {
   const flash = (m) => { setToast(m); clearTimeout(timer.current); timer.current = setTimeout(() => setToast(''), 4200); };
   React.useEffect(() => {
     api('/api/me').then((m) => {
-      if (m.user.rol === 'superadmin') { window.location.href = '/admin'; return; }
+      if (m.viaSuper && !m.empresa) { window.location.href = '/admin'; return; }
       setMe(m); return api('/api/hallazgos').then(setR);
     }).catch((e) => setError(e.message));
   }, []);
@@ -90,6 +90,7 @@ export default function App() {
     try { const out = await api('/api/hallazgos', { method: 'POST', body: JSON.stringify({ hallazgos: rows }) }); setR((rs) => [...rs, ...out]); setImportOpen(false); flash(out.length + ' hallazgos importados con folio consecutivo del sistema'); }
     catch (e) { flash('No se pudo importar: ' + e.message); }
   };
+  const exitEmpresa = async () => { try { await fetch('/api/admin/entrar', { method: 'DELETE' }); } finally { window.location.href = '/admin'; } };
   const logout = async () => { try { await fetch('/api/login', { method: 'DELETE' }); } finally { window.location.href = '/'; } };
   const toggleTheme = () => setTheme((t) => { const n = t === 'dark' ? 'light' : 'dark'; try { localStorage.setItem('ic360-theme', n); } catch {} return n; });
 
@@ -137,6 +138,12 @@ export default function App() {
       </aside>
 
       <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column' }}>
+        {me.viaSuper && (
+          <div role="status" style={{ background: 'var(--color-accent-700)', color: '#fff', padding: '7px 24px', fontSize: 13, display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
+            <span>Modo superadmin · trabajando dentro de <b>{me.empresa.nombre}</b> ({me.empresa.plan})</span>
+            <button className="btn btn-secondary" style={{ color: '#fff', borderColor: 'rgba(255,255,255,.6)', padding: '3px 12px' }} onClick={exitEmpresa}>Volver al panel</button>
+          </div>
+        )}
         <header style={{ position: 'sticky', top: 0, zIndex: 20, background: 'color-mix(in srgb,var(--color-bg) 90%,transparent)', backdropFilter: 'blur(8px)', borderBottom: '1px solid var(--color-divider)', display: 'flex', alignItems: 'center', gap: 16, padding: '11px 24px' }}>
           <div className="ic-crumb" style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 13, color: mix(72) }}>
             <span style={{ fontFamily: 'var(--font-heading)', fontWeight: 600 }}>InfraControl</span><span style={{ opacity: 0.5 }}>/</span>

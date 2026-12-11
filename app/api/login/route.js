@@ -26,5 +26,6 @@ export async function POST(req) {
 export async function DELETE() {
   const res = NextResponse.json({ ok: true });
   res.cookies.set(COOKIE, '', { httpOnly: true, path: '/', maxAge: 0 });
+  res.cookies.set('ic360_empresa', '', { httpOnly: true, path: '/', maxAge: 0 });
   return res;
 }

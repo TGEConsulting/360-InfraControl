@@ -80,6 +80,7 @@ export default function Admin() {
   };
   const patchEmpresa = async (id, body, msg) => { try { await call('/api/admin/empresas/' + id, { method: 'PATCH', body: JSON.stringify(body) }); await reload(); flash(msg); } catch (e) { flash(e.message); } };
   const savePlan = async (p, secciones) => { try { await call('/api/admin/planes', { method: 'PATCH', body: JSON.stringify({ id: p.id, secciones }) }); await reload(); flash('Paquete actualizado'); } catch (e) { flash(e.message); } };
+  const entrar = async (id) => { try { await call('/api/admin/entrar', { method: 'POST', body: JSON.stringify({ empresa_id: id }) }); window.location.href = '/app'; } catch (e) { flash(e.message); } };
   const logout = async () => { try { await fetch('/api/login', { method: 'DELETE' }); } finally { window.location.href = '/'; } };
 
   return (
@@ -120,6 +121,7 @@ export default function Admin() {
                   <td style={td}>{e.usuarios}</td><td style={td}>{e.hallazgos}</td>
                   <td style={td}>{e.activa ? 'Activa' : 'Suspendida'}</td>
                   <td style={{ ...td, whiteSpace: 'nowrap' }}>
+                    <button className="btn btn-primary" disabled={!e.activa} title={e.activa ? '' : 'Reactiva la empresa para entrar'} onClick={() => entrar(e.id)}>Entrar</button>{' '}
                     <button className="btn btn-secondary" aria-expanded={open === e.id} onClick={() => setOpen(open === e.id ? null : e.id)}>{open === e.id ? 'Cerrar' : 'Gestionar'}</button>{' '}
                     <button className="btn btn-secondary" onClick={() => e.activa ? setConfirm(e) : patchEmpresa(e.id, { activa: true }, 'Empresa reactivada')}>{e.activa ? 'Suspender' : 'Reactivar'}</button>
                   </td>
