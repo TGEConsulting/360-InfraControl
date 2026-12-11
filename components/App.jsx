@@ -23,7 +23,7 @@ const NAV = [
   ]],
 ];
 const CRUMB = { equipo: 'Equipo y accesos', dashboard: 'Dashboard', plan: 'Plan de Infraestructura', kanban: 'Tablero Kanban', tickets: 'Tickets', nuevo: 'Nuevo Hallazgo', indicadores: 'Indicadores', contratistas: 'Contratistas PIE' };
-const sectionLabel = { fontSize: 11, letterSpacing: '.12em', textTransform: 'uppercase', color: mix(72) };
+const sectionLabel = { fontSize: 12, letterSpacing: '.12em', textTransform: 'uppercase', color: mix(72) };
 const navBase = { display: 'flex', alignItems: 'center', gap: 11, padding: '9px 16px', fontFamily: 'var(--font-heading)', fontWeight: 600, fontSize: 14.5, letterSpacing: '.01em', cursor: 'pointer', borderLeft: '2px solid transparent', background: 'none', border: 0, borderLeftWidth: 2, borderLeftStyle: 'solid', width: '100%', textAlign: 'left' };
 
 async function api(path, opts) {
@@ -44,6 +44,7 @@ export default function App() {
   const [importOpen, setImportOpen] = React.useState(false);
   const [dlg, setDlg] = React.useState(null);
   const [toast, setToast] = React.useState('');
+  const [navOpen, setNavOpen] = React.useState(false);
   const [error, setError] = React.useState('');
   const timer = React.useRef(null);
 
@@ -58,7 +59,7 @@ export default function App() {
   if (error) return <div style={{ padding: 40 }}>No se pudo cargar la base de datos: {error}</div>;
   if (!R || !me) return <div style={{ padding: 40, color: mix(72) }}>Cargando InfraControl 360…</div>;
 
-  const go = (r) => setRoute(r);
+  const go = (r) => { setRoute(r); setNavOpen(false); };
   const selR = R.find((x) => x.id === selId) || R[0];
   const openTicket = (id) => { setSelId(id); setRoute('detalle'); };
 
@@ -103,13 +104,14 @@ export default function App() {
   const crumb = route === 'detalle' ? selR.id : route === 'orden' ? otOf(selR) : CRUMB[route];
 
   return (
-    <div style={{ display: 'flex', minHeight: '100vh', background: 'var(--color-bg)', color: 'var(--color-text)', fontFamily: 'var(--font-body)' }}>
-      <aside style={{ width: 250, flex: 'none', background: 'var(--ic-sidebar)', borderRight: '1px solid var(--color-divider)', display: 'flex', flexDirection: 'column', position: 'sticky', top: 0, height: '100vh' }}>
+    <div className="ic-shell" style={{ display: 'flex', minHeight: '100vh', background: 'var(--color-bg)', color: 'var(--color-text)', fontFamily: 'var(--font-body)' }}>
+      {navOpen && <button className="ic-scrim" aria-label="Cerrar menú" onClick={() => setNavOpen(false)} />}
+      <aside className={'ic-side' + (navOpen ? ' open' : '')} style={{ width: 250, flex: 'none', background: 'var(--ic-sidebar)', borderRight: '1px solid var(--color-divider)', display: 'flex', flexDirection: 'column', position: 'sticky', top: 0, height: '100vh' }}>
         <div style={{ padding: '18px 16px 14px', borderBottom: '1px solid var(--color-divider)', display: 'flex', alignItems: 'center', gap: 11 }}>
           <LogoMark size={36} style={{ flex: 'none' }} />
           <div style={{ lineHeight: 1.1 }}>
             <div style={{ fontFamily: 'var(--font-heading)', fontWeight: 600, fontSize: 16, letterSpacing: '.01em' }}>InfraControl 360</div>
-            <div style={{ fontSize: 11, letterSpacing: '.06em', textTransform: 'uppercase', color: mix(72) }}>{me.empresa.nombre}</div>
+            <div style={{ fontSize: 12, letterSpacing: '.06em', textTransform: 'uppercase', color: mix(72) }}>{me.empresa.nombre}</div>
           </div>
         </div>
         <nav className="ic-scroll" style={{ flex: 1, overflowY: 'auto', padding: '10px 0', display: 'flex', flexDirection: 'column', gap: 1 }}>
@@ -118,17 +120,17 @@ export default function App() {
             {items.map(([k, label, d]) => {
               const on = active === k;
               return (<button key={k} className="ic-hover" aria-current={on ? 'page' : undefined} onClick={() => go(k)}
-                style={{ ...navBase, color: on ? 'var(--color-accent-700)' : mix(78), background: on ? 'color-mix(in srgb,var(--color-accent) 13%,transparent)' : 'none', borderLeftColor: on ? 'var(--color-accent)' : 'transparent' }}>
+                style={{ ...navBase, color: on ? 'var(--color-accent-text)' : mix(78), background: on ? 'color-mix(in srgb,var(--color-accent) 13%,transparent)' : 'none', borderLeftColor: on ? 'var(--color-accent)' : 'transparent' }}>
                 <Icon d={d} size={17} sw={1.5} /><span>{label}</span></button>);
             })}
           </React.Fragment>))}
           {me.perms.usuarios && (<>
             <div style={{ ...sectionLabel, padding: '12px 16px 4px' }}>Administración</div>
-            <button className="ic-hover" aria-current={active === 'equipo' ? 'page' : undefined} onClick={() => go('equipo')} style={{ ...navBase, color: active === 'equipo' ? 'var(--color-accent-700)' : mix(78), background: active === 'equipo' ? 'color-mix(in srgb,var(--color-accent) 13%,transparent)' : 'none', borderLeftColor: active === 'equipo' ? 'var(--color-accent)' : 'transparent' }}><Icon d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM22 21v-2a4 4 0 0 0-3-3.87M16 3.13A4 4 0 0 1 16 11" size={17} sw={1.5} /><span>Equipo y accesos</span></button>
+            <button className="ic-hover" aria-current={active === 'equipo' ? 'page' : undefined} onClick={() => go('equipo')} style={{ ...navBase, color: active === 'equipo' ? 'var(--color-accent-text)' : mix(78), background: active === 'equipo' ? 'color-mix(in srgb,var(--color-accent) 13%,transparent)' : 'none', borderLeftColor: active === 'equipo' ? 'var(--color-accent)' : 'transparent' }}><Icon d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM22 21v-2a4 4 0 0 0-3-3.87M16 3.13A4 4 0 0 1 16 11" size={17} sw={1.5} /><span>Equipo y accesos</span></button>
           </>)}
         </nav>
         <div style={{ padding: '12px 16px', borderTop: '1px solid var(--color-divider)', display: 'flex', alignItems: 'center', gap: 10 }}>
-          <div style={{ width: 32, height: 32, borderRadius: '50%', background: 'var(--color-accent)', color: 'var(--color-bg)', display: 'grid', placeItems: 'center', fontFamily: 'var(--font-heading)', fontWeight: 600, fontSize: 13, flex: 'none' }}>{me.user.nombre.split(' ').map((w) => w[0]).slice(0, 2).join('').toUpperCase()}</div>
+          <div className="ic-avatar" style={{ width: 32, height: 32, borderRadius: '50%', display: 'grid', placeItems: 'center', fontFamily: 'var(--font-heading)', fontWeight: 600, fontSize: 13, flex: 'none' }}>{me.user.nombre.split(' ').map((w) => w[0]).slice(0, 2).join('').toUpperCase()}</div>
           <div style={{ lineHeight: 1.15, minWidth: 0 }}>
             <div style={{ fontSize: 13, fontWeight: 500, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{me.user.nombre}</div>
             <div style={{ fontSize: 12, color: mix(72) }}>{ROLES[me.user.rol]}</div>
@@ -143,26 +145,27 @@ export default function App() {
             <button className="btn btn-secondary" style={{ color: '#fff', borderColor: 'rgba(255,255,255,.6)', padding: '3px 12px' }} onClick={exitEmpresa}>Volver al panel</button>
           </div>
         )}
-        <header style={{ position: 'sticky', top: 0, zIndex: 20, background: 'color-mix(in srgb,var(--color-bg) 90%,transparent)', backdropFilter: 'blur(8px)', borderBottom: '1px solid var(--color-divider)', display: 'flex', alignItems: 'center', gap: 16, padding: '11px 24px' }}>
+        <header className="ic-head" style={{ position: 'sticky', top: 0, zIndex: 20, background: 'color-mix(in srgb,var(--color-bg) 90%,transparent)', backdropFilter: 'blur(8px)', borderBottom: '1px solid var(--color-divider)', display: 'flex', alignItems: 'center', gap: 16, padding: '11px 24px' }}>
+          <button className="btn btn-secondary btn-icon ic-menu-btn" aria-label="Abrir menú" onClick={() => setNavOpen(true)}><Icon d="M4 6h16M4 12h16M4 18h16" size={18} /></button>
           <div className="ic-crumb" style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 13, color: mix(72) }}>
-            <span style={{ fontFamily: 'var(--font-heading)', fontWeight: 600 }}>InfraControl</span><span style={{ opacity: 0.5 }}>/</span>
-            <span style={{ color: 'var(--color-text)', fontFamily: 'var(--font-heading)', fontWeight: 600 }}>{crumb}</span>
+            <span style={{ fontFamily: 'var(--font-heading)', fontWeight: 600 }}>{me.empresa.nombre}</span>
+            {['detalle', 'orden'].includes(route) && (<><span style={{ opacity: 0.5 }}>/</span><span style={{ color: 'var(--color-text)', fontFamily: 'var(--font-heading)', fontWeight: 600 }}>{crumb}</span></>)}
           </div>
           <div className="ic-search" style={{ flex: 1, maxWidth: 420, marginLeft: 8 }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 8, background: 'var(--color-surface)', border: '1px solid var(--color-divider)', padding: '6px 11px' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8, background: 'var(--color-surface)', border: '1px solid var(--color-divider)', padding: '8px 11px' }}>
               <Icon d="M21 21l-4.3-4.3M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14z" style={{ color: mix(72), flex: 'none' }} />
-              <input aria-label="Buscar" placeholder="Buscar ticket, área, equipo, norma…" value={query} onChange={(e) => setQuery(e.target.value)} onFocus={() => { if (!['plan', 'tickets'].includes(route)) go('plan'); }} style={{ border: 0, background: 'transparent', outline: 'none', font: 'inherit', fontSize: 13, color: 'var(--color-text)', width: '100%' }} />
+              <input aria-label="Buscar" placeholder="Buscar ticket, área, equipo, norma…" value={query} onChange={(e) => setQuery(e.target.value)} onFocus={() => { if (!['plan', 'tickets'].includes(route)) go('plan'); }} style={{ border: 0, background: 'transparent', outline: 'none', font: 'inherit', fontSize: 13, color: 'var(--color-text)', width: '100%', padding: '4px 0' }} />
             </div>
           </div>
           <div style={{ flex: 1 }} />
-          {me.perms.crear && <button className="btn btn-primary" onClick={() => go('nuevo')}><Icon d="M12 5v14M5 12h14" sw={1.8} />Nuevo Hallazgo</button>}
+          {me.perms.crear && <button className="btn btn-primary" aria-label="Nuevo Hallazgo" onClick={() => go('nuevo')}><Icon d="M12 5v14M5 12h14" sw={1.8} /><span className="t">Nuevo Hallazgo</span></button>}
           <button className="btn btn-secondary" onClick={logout}>Salir</button>
           <button className="btn btn-secondary btn-icon" onClick={toggleTheme} title="Cambiar tema" aria-label="Cambiar tema">
             <Icon size={17} d={theme === 'dark' ? 'M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4' : 'M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z'} />
           </button>
         </header>
 
-        <main className="ic-scroll" style={{ flex: 1, overflowY: 'auto' }}>
+        <main className="ic-scroll ic-main" style={{ flex: 1, overflowY: 'auto' }}>
           {route === 'dashboard' && <Dashboard R={R} go={go} />}
           {route === 'plan' && <Plan R={R} view={view} filter={filter} setFilter={setFilter} openTicket={openTicket} go={go} openImport={() => setImportOpen(true)} canCreate={me.perms.crear} canImport={me.empresa.secciones.includes('importar')} />}
           {route === 'kanban' && <Kanban R={R} openTicket={openTicket} setStatus={actions.setStatus} />}

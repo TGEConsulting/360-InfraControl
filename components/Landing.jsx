@@ -96,7 +96,7 @@ export default function Landing() {
         <NetworkArt seed={5} n={26} />
         <div className="lp-wrap lp-final-body">
           <h2>¿Listo para ver tu plan de infraestructura en vivo?</h2>
-          <p>Entra con la contraseña de acceso de tu equipo.</p>
+          <p>Entra con tu correo y contraseña.</p>
           <a className="lp-btn lp-btn-amber" href="/login">Iniciar sesión →</a>
         </div>
       </section>

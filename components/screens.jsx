@@ -54,7 +54,7 @@ export function Dashboard({ R, go }) {
               <circle cx="64" cy="64" r="52" fill="none" stroke={mix(12)} strokeWidth="14" />
               <circle cx="64" cy="64" r="52" fill="none" stroke="var(--color-accent)" strokeWidth="14" strokeDasharray={`${((cumpl / 100) * 326.7).toFixed(0)} 327`} transform="rotate(-90 64 64)" />
               <text x="64" y="60" textAnchor="middle" fontFamily="var(--font-heading)" fontWeight="600" fontSize="30" fill="var(--color-text)">{cumpl}%</text>
-              <text x="64" y="80" textAnchor="middle" fontSize="11" fill={mix(72)}>{cerrados} / {total} cerrados</text>
+              <text x="64" y="80" textAnchor="middle" fontSize="12" fill={mix(72)}>{cerrados} / {total} cerrados</text>
             </svg>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 9, fontSize: 12.5 }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}><span style={{ width: 10, height: 10, background: 'var(--color-accent)' }} />Cerrados&nbsp;<strong>{cerrados}</strong></div>
@@ -108,7 +108,7 @@ export function Dashboard({ R, go }) {
           <Kicker>Heatmap de riesgo por área × prioridad</Kicker>
           <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 12, color: mix(72) }}>Menor<span style={{ width: 14, height: 10, background: 'color-mix(in srgb,var(--color-accent) 20%,transparent)' }} /><span style={{ width: 14, height: 10, background: 'color-mix(in srgb,var(--color-accent) 55%,transparent)' }} /><span style={{ width: 14, height: 10, background: 'var(--color-accent)' }} />Mayor</div>
         </div>
-        <div style={{ display: 'grid', gridTemplateColumns: '200px repeat(4,1fr)', gap: 5, marginTop: 12, fontSize: 12 }}>
+        <div className="ic-keep" style={{ display: 'grid', gridTemplateColumns: '200px repeat(4,1fr)', minWidth: 520, gap: 5, marginTop: 12, fontSize: 12 }}>
           <div />{['Alta', 'Media', 'Baja', 'Total'].map((h) => <div key={h} style={th}>{h}</div>)}
           {top.map((a) => {
             const v = ['Alta', 'Media', 'Baja'].map((p) => hc(a, p));
@@ -235,7 +235,7 @@ export function Kanban({ R, openTicket, setStatus }) {
         {COLS.map(([title, color]) => {
           const cards = R.filter((t) => t.estatus === title);
           return (
-            <div key={title} data-col={title} className="ic-kcol" style={{ width: 290, flex: 'none', display: 'flex', flexDirection: 'column', gap: 10, minHeight: 160, padding: 8 }}
+            <div key={title} data-col={title} className="ic-kcol" style={{ flex: '1 1 0', minWidth: 250, display: 'flex', flexDirection: 'column', gap: 10, minHeight: 160, padding: 8 }}
               onDragOver={(e) => e.preventDefault()}
               onDragEnter={(e) => { e.preventDefault(); e.currentTarget.classList.add('ic-over'); }}
               onDragLeave={(e) => { if (!e.currentTarget.contains(e.relatedTarget)) e.currentTarget.classList.remove('ic-over'); }}

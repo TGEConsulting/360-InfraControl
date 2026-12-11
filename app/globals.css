@@ -194,3 +194,44 @@ html:not([data-theme="dark"]) .ic-login .ic-art{opacity:.55}
 [data-theme="dark"] .lp-steps li{background:#121639;border-color:#232a5c}
 [data-theme="dark"] .lp-steps li span{background:#187ed9}
 [data-theme="dark"] .lp-card:hover{box-shadow:0 18px 38px -18px rgba(49,205,215,.45)}
+
+/* ───── Auditoría de diseño: contraste, tamaños, jerarquía, responsive ───── */
+[data-theme="dark"]{--color-neutral-100:#1a1f4a;--color-neutral-800:#d6dcef}
+:root:not([data-theme="dark"]) .card{background:#fff;box-shadow:var(--shadow-sm);border:1px solid var(--color-divider)}
+.card-kicker{font-size:12px}
+.table th{font-size:12px}
+.btn{min-height:36px}
+.btn-icon{min-width:36px;min-height:36px}
+.lp-theme{min-width:36px;min-height:36px}
+.lp-foot a,.lp-links a{display:inline-block;padding:6px 2px}
+.ic-avatar{background:var(--color-accent-700);color:#fff}
+[data-theme="dark"] .ic-avatar{background:var(--color-accent);color:#0a0d24}
+.tag{white-space:nowrap}
+.ic-menu-btn,.ic-scrim{display:none}
+
+@media (max-width:900px){
+  .ic-shell{display:block!important}
+  .ic-side{position:fixed!important;inset:0 auto 0 0;width:270px!important;z-index:50;height:100dvh!important;transform:translateX(-102%);transition:transform .24s ease;box-shadow:var(--shadow-lg)}
+  .ic-side.open{transform:none}
+  .ic-scrim{display:block;position:fixed;inset:0;z-index:40;background:rgba(5,8,28,.55);border:0}
+  .ic-menu-btn{display:inline-flex}
+  .ic-crumb{display:none!important}
+  .ic-head{flex-wrap:wrap;padding:8px 12px!important;gap:8px!important}
+  .ic-search{order:5;flex:1 1 100%!important;max-width:none!important;margin-left:0!important}
+  .ic-main section{padding:16px 14px 32px!important}
+  .ic-main [style*="grid-template-columns"]:not(.ic-keep){grid-template-columns:minmax(0,1fr)!important}
+  .ic-main [style*="repeat(4"]:not(.ic-keep){grid-template-columns:repeat(2,minmax(0,1fr))!important}
+  .ic-keep{overflow-x:auto}
+  .ic-kcol{width:260px!important;flex:none!important;min-width:0}
+  .lp-brand .lp-prod{display:none}
+  .lp-brand svg{height:40px!important}
+  .lp-nav{padding-left:16px!important;padding-right:16px!important}
+  .lp-links{gap:10px}
+  .lp-btn{padding:8px 12px;font-size:14px;white-space:nowrap}
+}
+@media (max-width:520px){
+  .ic-main [style*="repeat(4"]:not(.ic-keep){grid-template-columns:minmax(0,1fr)!important}
+  .ic-head .btn-primary span.t{display:none}
+}
+@media (prefers-reduced-motion:reduce){.ic-side{transition:none}}
+.ic-login-card{box-sizing:border-box;max-width:100%}

@@ -2,7 +2,7 @@
 import React from 'react';
 import { Hero } from './BrandArt';
 
-export const mix = (pct) => `color-mix(in srgb,var(--color-text) ${pct}%,transparent)`;
+export const mix = (pct) => `color-mix(in srgb,var(--color-text) ${pct >= 70 ? 82 : pct}%,transparent)`;
 
 export const Corners = () => (<><i className="corner tl" /><i className="corner tr" /><i className="corner bl" /><i className="corner br" /></>);
 

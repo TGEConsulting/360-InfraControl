@@ -82,14 +82,14 @@ export default function Admin() {
 
   return (
     <div style={{ minHeight: '100vh', background: 'var(--color-bg)', color: 'var(--color-text)', fontFamily: 'var(--font-body)' }}>
-      <header style={{ display: 'flex', alignItems: 'center', gap: 16, padding: '12px 28px', borderBottom: '1px solid var(--color-divider)', background: 'var(--color-surface)' }}>
+      <header className="ic-head" style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 16, padding: '12px clamp(14px,3vw,28px)', borderBottom: '1px solid var(--color-divider)', background: 'var(--color-surface)' }}>
         <Logo height={44} />
         <span style={{ fontFamily: 'var(--font-heading)', fontWeight: 600, letterSpacing: '.04em', textTransform: 'uppercase', fontSize: 14, paddingLeft: 12, borderLeft: '1px solid var(--color-divider)' }}>InfraControl 360 · Superadmin</span>
         <div style={{ flex: 1 }} />
         <ThemeToggle />
         <button className="btn btn-secondary" onClick={logout}>Salir</button>
       </header>
-      <main style={{ padding: '24px 28px 60px', maxWidth: 1180, margin: '0 auto' }}>
+      <main className="ic-main" style={{ padding: '24px clamp(14px,3vw,28px) 60px', maxWidth: 1180, margin: '0 auto' }}>
         <PageHead title="Administración de empresas" sub="Altas, secciones habilitadas y accesos, empresa por empresa" />
         {!d ? <div style={{ color: mix(72) }}>Cargando…</div> : (<>
           <Card style={{ padding: 18, marginBottom: 16 }}>
