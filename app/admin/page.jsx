@@ -4,7 +4,7 @@ import Logo from '@/components/Logo';
 import ThemeToggle from '@/components/ThemeToggle';
 import { Card, Kicker, PageHead, Dialog, mix } from '@/components/ui';
 import { InviteForm } from '@/components/Team';
-import { SECCIONES, ROLES } from '@/lib/plans';
+import { SECCIONES, ROLES, fmtPrecio } from '@/lib/plans';
 
 async function call(path, opts) {
   const res = await fetch(path, { headers: { 'Content-Type': 'application/json' }, ...opts });
@@ -16,6 +16,60 @@ async function call(path, opts) {
 }
 const th = { textAlign: 'left', padding: '8px 10px', fontSize: 12, letterSpacing: '.06em', textTransform: 'uppercase', color: mix(72), fontWeight: 600 };
 const td = { padding: '10px', borderTop: '1px solid var(--color-divider)', fontSize: 13.5, verticalAlign: 'top' };
+
+// Un paquete: nombre, precios por escrito (vacío = "Precio por definir"), nota y secciones incluidas.
+// Las secciones se pueden aplicar a todas las empresas con ese paquete; el servidor bloquea las que una empresa no tenga.
+function PlanEditor({ p, reload, flash }) {
+  const ini = React.useCallback(() => ({ nombre: p.nombre, precio_mensual: p.precio_mensual ?? '', precio_anual: p.precio_anual ?? '', nota: p.nota || '', secciones: p.secciones, aplicar: false }), [p]);
+  const [f, setF] = React.useState(ini);
+  const [busy, setBusy] = React.useState(false);
+  React.useEffect(() => setF(ini()), [ini]);
+  const set = (k, v) => setF((x) => ({ ...x, [k]: v }));
+  const cambiaSecc = f.secciones.length !== p.secciones.length || f.secciones.some((x) => !p.secciones.includes(x));
+  const guardar = async (ev) => {
+    ev.preventDefault(); setBusy(true);
+    try {
+      const r = await call('/api/admin/planes/' + p.id, { method: 'PATCH', body: JSON.stringify({
+        nombre: f.nombre, nota: f.nota, secciones: f.secciones,
+        precio_mensual: f.precio_mensual === '' ? null : f.precio_mensual, precio_anual: f.precio_anual === '' ? null : f.precio_anual,
+        aplicar_a_empresas: f.aplicar && cambiaSecc,
+      }) });
+      await reload();
+      flash(`Paquete ${r.plan.nombre} guardado` + (r.aplicadas ? ` y aplicado a ${r.aplicadas} empresa(s)` : ''));
+    } catch (x) { flash(x.message); } finally { setBusy(false); }
+  };
+  const precio = (v) => (v === '' || v === null ? 'Precio por definir' : fmtPrecio(v));
+  return (
+    <form onSubmit={guardar} style={{ border: '1px solid var(--color-divider)', padding: 14, display: 'grid', gap: 12 }}>
+      <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'flex-end' }}>
+        <label className="field" style={{ fontSize: 13, flex: '1 1 160px' }}>Nombre del paquete<input className="input" value={f.nombre} onChange={(e) => set('nombre', e.target.value)} /></label>
+        <label className="field" style={{ fontSize: 13, flex: '1 1 150px' }}>Precio mensual (MXN)<input className="input" inputMode="decimal" placeholder="Por definir" value={f.precio_mensual} onChange={(e) => set('precio_mensual', e.target.value)} /></label>
+        <label className="field" style={{ fontSize: 13, flex: '1 1 150px' }}>Precio anual (MXN)<input className="input" inputMode="decimal" placeholder="Por definir" value={f.precio_anual} onChange={(e) => set('precio_anual', e.target.value)} /></label>
+      </div>
+      <label className="field" style={{ fontSize: 13 }}>Nota visible con el precio (por ejemplo, si incluye IVA o implementación)<input className="input" maxLength={300} value={f.nota} onChange={(e) => set('nota', e.target.value)} /></label>
+      <div>
+        <div style={{ fontSize: 13, marginBottom: 6 }}>Secciones incluidas</div>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill,minmax(210px,1fr))', gap: 6 }}>
+          {Object.entries(SECCIONES).map(([k, label]) => (
+            <label key={k} style={{ display: 'flex', gap: 10, alignItems: 'center', padding: '7px 10px', border: '1px solid var(--color-divider)', fontSize: 13.5, cursor: 'pointer' }}>
+              <input type="checkbox" checked={f.secciones.includes(k)} onChange={(e) => set('secciones', Object.keys(SECCIONES).filter((s) => (s === k ? e.target.checked : f.secciones.includes(s))))} />{label}
+            </label>
+          ))}
+        </div>
+      </div>
+      {cambiaSecc && p.empresas > 0 && (
+        <label style={{ display: 'flex', gap: 10, alignItems: 'flex-start', fontSize: 13 }}>
+          <input type="checkbox" checked={f.aplicar} onChange={(e) => set('aplicar', e.target.checked)} />
+          <span>Aplicar también a las {p.empresas} empresa(s) con este paquete. Reemplaza sus secciones, incluidas las que personalizaste empresa por empresa.</span>
+        </label>
+      )}
+      <div style={{ display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap' }}>
+        <button className="btn btn-primary" disabled={busy || f.nombre.trim().length < 2 || !f.secciones.length}>{busy ? 'Guardando…' : 'Guardar paquete'}</button>
+        <span style={{ fontSize: 12, color: mix(72) }}>Publicado hoy: {precio(p.precio_mensual)}{p.precio_mensual != null ? ' al mes' : ''}{p.precio_anual != null ? ` · ${fmtPrecio(p.precio_anual)} al año` : ''} · {p.empresas} empresa(s)</span>
+      </div>
+    </form>
+  );
+}
 
 // Cada empresa tiene SU lista de secciones. El paquete es solo una plantilla que se puede aplicar.
 function EmpresaPanel({ e, planes, reload, flash }) {
@@ -90,8 +144,13 @@ export default function Admin() {
         <button className="btn btn-secondary" onClick={logout}>Salir</button>
       </header>
       <main className="ic-main" style={{ padding: '24px clamp(14px,3vw,28px) 60px', maxWidth: 1180, margin: '0 auto' }}>
-        <PageHead title="Administración de empresas" sub="Altas, secciones habilitadas y accesos, empresa por empresa" />
+        <PageHead title="Administración de empresas" sub="Paquetes y precios, altas, secciones habilitadas y accesos" />
         {!d ? <div style={{ color: mix(72) }}>Cargando…</div> : (<>
+          <Card style={{ padding: 18, marginBottom: 16 }}>
+            <Kicker>Paquetes y precios</Kicker>
+            <p style={{ fontSize: 13, color: mix(72), margin: '6px 0 12px' }}>Estos precios se muestran en la página pública. Deja un precio vacío para que diga "Precio por definir".</p>
+            <div style={{ display: 'grid', gap: 12 }}>{d.planes.map((p) => <PlanEditor key={p.id} p={p} reload={reload} flash={flash} />)}</div>
+          </Card>
           <Card style={{ padding: 18, marginBottom: 16 }}>
             <Kicker>Nueva empresa</Kicker>
             <form onSubmit={crear} style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'flex-end', marginTop: 10 }}>

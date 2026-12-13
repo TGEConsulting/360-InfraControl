@@ -3,7 +3,8 @@ import React from 'react';
 import { Card, Kicker, Icon, Timeline, mix, prioStyle, statusStyle } from './ui';
 
 export const otOf = (r) => 'OT-2026-' + String(r.folio).slice(-6);
-export const avanceOf = (r) => Math.round((r.checklist.filter((c) => c.done).length / r.checklist.length) * 100);
+// Sin la sección Órdenes de Trabajo el servidor no entrega el checklist.
+export const avanceOf = (r) => (r.checklist?.length ? Math.round((r.checklist.filter((c) => c.done).length / r.checklist.length) * 100) : 0);
 
 export function buildTimeline(r) {
   const ac = 'var(--color-accent)', wn = 'var(--warn)', ok = 'var(--ok)', er = 'var(--err)', ne = 'var(--color-neutral-500)';
@@ -27,7 +28,7 @@ const Back = ({ onClick, children }) => (
 const Field = ({ label, children }) => (<div><Kicker>{label}</Kicker><div style={{ fontSize: 13.5, marginTop: 3 }}>{children}</div></div>);
 
 // ───────── Detalle de ticket
-export function Detalle({ r, go, actions }) {
+export function Detalle({ r, go, actions, conOrden = true }) {
   const [comment, setComment] = React.useState('');
   const send = () => { if (comment.trim()) { actions.addComment(r.id, comment.trim()); setComment(''); } };
   const st = r.estatus;
@@ -42,7 +43,7 @@ export function Detalle({ r, go, actions }) {
                 <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}><h3 style={{ margin: 0 }}>{r.id}</h3><span className="tag" style={prioStyle(r.prio)}>Prioridad&nbsp;{r.prio}</span><span className="tag" style={statusStyle(st)}>{st}</span></div>
                 <div style={{ fontSize: 12.5, color: mix(72), marginTop: 4 }}>Hallazgo {r.folio} · Registrado {r.fecha} por {r.reportadoPor}</div>
               </div>
-              <button className="btn btn-primary" onClick={() => go('orden')}>Ver Orden de Trabajo</button>
+              {conOrden && <button className="btn btn-primary" onClick={() => go('orden')}>Ver Orden de Trabajo</button>}
             </div>
             {r.validacion.estado === 'Rechazada' && (
               <div role="alert" style={{ display: 'flex', gap: 9, alignItems: 'flex-start', background: 'var(--err-bg)', border: '1px solid color-mix(in srgb,var(--err) 30%,transparent)', padding: '10px 12px', fontSize: 12.5, color: 'var(--err)' }}>
