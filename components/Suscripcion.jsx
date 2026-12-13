@@ -47,8 +47,8 @@ export function Suscripcion({ flash }) {
           {d.planes.map((p) => (
             <Card key={p.id} style={{ padding: 18, gap: 10 }}>
               <h3 style={{ margin: 0 }}>{p.nombre}</h3>
-              <div style={{ fontSize: 14 }}>{p.precio_mensual != null ? <><b>{fmtPrecio(p.precio_mensual)}</b> MXN al mes</> : 'Precio por definir'}</div>
-              {p.precio_anual != null && <div style={{ fontSize: 13, color: mix(72) }}>o {fmtPrecio(p.precio_anual)} MXN al año</div>}
+              <div style={{ fontSize: 14 }}>{p.precio_mensual != null ? <><b>{fmtPrecio(p.precio_mensual)}</b> MXN + IVA al mes</> : 'Precio por definir'}</div>
+              {p.precio_anual != null && <div style={{ fontSize: 13, color: mix(72) }}>o {fmtPrecio(p.precio_anual)} MXN + IVA al año</div>}
               {p.nota && <div style={{ fontSize: 12.5, color: mix(72) }}>{p.nota}</div>}
               <div style={{ fontSize: 12.5, color: mix(72) }}>{p.secciones.map((k) => SECCIONES[k]).join(' · ')}</div>
               <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 'auto' }}>

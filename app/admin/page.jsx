@@ -44,10 +44,10 @@ function PlanEditor({ p, reload, flash }) {
     <form onSubmit={guardar} style={{ border: '1px solid var(--color-divider)', padding: 14, display: 'grid', gap: 12 }}>
       <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'flex-end' }}>
         <label className="field" style={{ fontSize: 13, flex: '1 1 160px' }}>Nombre del paquete<input className="input" value={f.nombre} onChange={(e) => set('nombre', e.target.value)} /></label>
-        <label className="field" style={{ fontSize: 13, flex: '1 1 150px' }}>Precio mensual (MXN)<input className="input" inputMode="decimal" placeholder="Por definir" value={f.precio_mensual} onChange={(e) => set('precio_mensual', e.target.value)} /></label>
-        <label className="field" style={{ fontSize: 13, flex: '1 1 150px' }}>Precio anual (MXN)<input className="input" inputMode="decimal" placeholder="Por definir" value={f.precio_anual} onChange={(e) => set('precio_anual', e.target.value)} /></label>
+        <label className="field" style={{ fontSize: 13, flex: '1 1 150px' }}>Precio mensual (MXN, + IVA)<input className="input" inputMode="decimal" placeholder="Por definir" value={f.precio_mensual} onChange={(e) => set('precio_mensual', e.target.value)} /></label>
+        <label className="field" style={{ fontSize: 13, flex: '1 1 150px' }}>Precio anual (MXN, + IVA)<input className="input" inputMode="decimal" placeholder="Por definir" value={f.precio_anual} onChange={(e) => set('precio_anual', e.target.value)} /></label>
       </div>
-      <label className="field" style={{ fontSize: 13 }}>Nota visible con el precio (por ejemplo, si incluye IVA o implementación)<input className="input" maxLength={300} value={f.nota} onChange={(e) => set('nota', e.target.value)} /></label>
+      <label className="field" style={{ fontSize: 13 }}>Nota visible con el precio (por ejemplo, si incluye implementación o capacitación)<input className="input" maxLength={300} value={f.nota} onChange={(e) => set('nota', e.target.value)} /></label>
       <div>
         <div style={{ fontSize: 13, marginBottom: 6 }}>Secciones incluidas</div>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill,minmax(210px,1fr))', gap: 6 }}>
@@ -66,7 +66,7 @@ function PlanEditor({ p, reload, flash }) {
       )}
       <div style={{ display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap' }}>
         <button className="btn btn-primary" disabled={busy || f.nombre.trim().length < 2 || !f.secciones.length}>{busy ? 'Guardando…' : 'Guardar paquete'}</button>
-        <span style={{ fontSize: 12, color: mix(72) }}>Publicado hoy: {precio(p.precio_mensual)}{p.precio_mensual != null ? ' al mes' : ''}{p.precio_anual != null ? ` · ${fmtPrecio(p.precio_anual)} al año` : ''} · {p.empresas} empresa(s)</span>
+        <span style={{ fontSize: 12, color: mix(72) }}>Publicado hoy: {precio(p.precio_mensual)}{p.precio_mensual != null ? ' + IVA al mes' : ''}{p.precio_anual != null ? ` · ${fmtPrecio(p.precio_anual)} + IVA al año` : ''} · {p.empresas} empresa(s)</span>
       </div>
     </form>
   );
@@ -149,7 +149,7 @@ export default function Admin() {
         {!d ? <div style={{ color: mix(72) }}>Cargando…</div> : (<>
           <Card style={{ padding: 18, marginBottom: 16 }}>
             <Kicker>Paquetes y precios</Kicker>
-            <p style={{ fontSize: 13, color: mix(72), margin: '6px 0 12px' }}>Estos precios se muestran en la página pública. Deja un precio vacío para que diga "Precio por definir".</p>
+            <p style={{ fontSize: 13, color: mix(72), margin: '6px 0 12px' }}>Precios en pesos mexicanos, antes de IVA; la página pública los muestra con "+ IVA". Deja un precio vacío para que diga "Precio por definir".</p>
             <div style={{ display: 'grid', gap: 12 }}>{d.planes.map((p) => <PlanEditor key={p.id} p={p} reload={reload} flash={flash} />)}</div>
           </Card>
           <Card style={{ padding: 18, marginBottom: 16 }}>

@@ -36,8 +36,8 @@ function Paquetes({ planes }) {
           {planes.map((p) => (
             <article key={p.id} className="lp-card lp-plan">
               <h3>{p.nombre}</h3>
-              <p className="lp-precio">{p.precio_mensual != null ? <><b>{fmtPrecio(p.precio_mensual)}</b> MXN al mes</> : <b>Precio por definir</b>}</p>
-              {p.precio_anual != null && <p className="lp-precio-anual">o {fmtPrecio(p.precio_anual)} MXN al año</p>}
+              <p className="lp-precio">{p.precio_mensual != null ? <><b>{fmtPrecio(p.precio_mensual)}</b> MXN + IVA al mes</> : <b>Precio por definir</b>}</p>
+              {p.precio_anual != null && <p className="lp-precio-anual">o {fmtPrecio(p.precio_anual)} MXN + IVA al año</p>}
               {p.nota && <p className="lp-precio-nota">{p.nota}</p>}
               <ul>{p.secciones.map((k) => <li key={k}>{SECCIONES[k] || k}</li>)}</ul>
             </article>
