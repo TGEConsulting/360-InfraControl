@@ -6,6 +6,7 @@ import { Dashboard, Plan, Kanban, Tickets, Indicadores, Contratistas } from './s
 import { Detalle, Orden, Nuevo, otOf } from './screens2';
 import { ImportModal } from './ImportModal';
 import { Team } from './Team';
+import { Suscripcion } from './Suscripcion';
 import { useTheme } from './ThemeToggle';
 import { ROLES, SECCIONES, REGLAS } from '@/lib/plans';
 
@@ -22,7 +23,7 @@ const NAV = [
     ['contratistas', 'Contratistas PIE', 'M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM22 21v-2a4 4 0 0 0-3-3.87M16 3.13A4 4 0 0 1 16 11'],
   ]],
 ];
-const CRUMB = { equipo: 'Equipo y accesos', dashboard: 'Dashboard', plan: 'Plan de Infraestructura', kanban: 'Tablero Kanban', tickets: 'Tickets', nuevo: 'Nuevo Hallazgo', indicadores: 'Indicadores', contratistas: 'Contratistas PIE' };
+const CRUMB = { equipo: 'Equipo y accesos', suscripcion: 'Suscripción', dashboard: 'Dashboard', plan: 'Plan de Infraestructura', kanban: 'Tablero Kanban', tickets: 'Tickets', nuevo: 'Nuevo Hallazgo', indicadores: 'Indicadores', contratistas: 'Contratistas PIE' };
 const sectionLabel = { fontSize: 12, letterSpacing: '.12em', textTransform: 'uppercase', color: mix(72) };
 const navBase = { display: 'flex', alignItems: 'center', gap: 11, padding: '9px 16px', fontFamily: 'var(--font-heading)', fontWeight: 600, fontSize: 14.5, letterSpacing: '.01em', cursor: 'pointer', borderLeft: '2px solid transparent', background: 'none', border: 0, borderLeftWidth: 2, borderLeftStyle: 'solid', width: '100%', textAlign: 'left' };
 
@@ -67,7 +68,15 @@ export default function App() {
   const [error, setError] = React.useState('');
   const timer = React.useRef(null);
 
-  const flash = (m) => { setToast(m); clearTimeout(timer.current); timer.current = setTimeout(() => setToast(''), 4200); };
+  const flash = React.useCallback((m) => { setToast(m); clearTimeout(timer.current); timer.current = setTimeout(() => setToast(''), 4200); }, []);
+  // Regreso de Stripe Checkout: el webhook es quien activa la suscripción; aquí solo se avisa.
+  React.useEffect(() => {
+    const q = new URLSearchParams(window.location.search).get('suscripcion');
+    if (!q) return;
+    setRoute('suscripcion');
+    flash(q === 'ok' ? 'Pago recibido. La suscripción se activa en cuanto Stripe la confirme.' : 'Pago cancelado. No se hizo ningún cargo.');
+    window.history.replaceState(null, '', '/app');
+  }, [flash]);
   React.useEffect(() => {
     api('/api/me').then((m) => {
       if (m.viaSuper && !m.empresa) { window.location.href = '/admin'; return; }
@@ -155,6 +164,7 @@ export default function App() {
           {me.perms.usuarios && (<>
             <div style={{ ...sectionLabel, padding: '12px 16px 4px' }}>Administración</div>
             <button className="ic-hover" aria-current={active === 'equipo' ? 'page' : undefined} onClick={() => go('equipo')} style={{ ...navBase, color: active === 'equipo' ? 'var(--color-accent-text)' : mix(78), background: active === 'equipo' ? 'color-mix(in srgb,var(--color-accent) 13%,transparent)' : 'none', borderLeftColor: active === 'equipo' ? 'var(--color-accent)' : 'transparent' }}><Icon d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM22 21v-2a4 4 0 0 0-3-3.87M16 3.13A4 4 0 0 1 16 11" size={17} sw={1.5} /><span>Equipo y accesos</span></button>
+            <button className="ic-hover" aria-current={active === 'suscripcion' ? 'page' : undefined} onClick={() => go('suscripcion')} style={{ ...navBase, color: active === 'suscripcion' ? 'var(--color-accent-text)' : mix(78), background: active === 'suscripcion' ? 'color-mix(in srgb,var(--color-accent) 13%,transparent)' : 'none', borderLeftColor: active === 'suscripcion' ? 'var(--color-accent)' : 'transparent' }}><Icon d="M2 7h20v12H2zM2 11h20M6 15h4" size={17} sw={1.5} /><span>Suscripción</span></button>
           </>)}
         </nav>
         <div style={{ padding: '12px 16px', borderTop: '1px solid var(--color-divider)', display: 'flex', alignItems: 'center', gap: 10 }}>
@@ -207,6 +217,7 @@ export default function App() {
             {route === 'contratistas' && <Remote path="/api/contratistas" dep={R}>{(d) => <Contratistas d={d} />}</Remote>}
           </>)}
           {route === 'equipo' && me.perms.usuarios && <Team me={me} flash={flash} />}
+          {route === 'suscripcion' && me.perms.usuarios && <Suscripcion flash={flash} />}
           {dlg?.kind === 'reject' && <Dialog title="Rechazar validación" onCancel={() => setDlg(null)} onOk={() => { actions.doReject(dlg.id, dlg.text); setDlg(null); }} okLabel="Rechazar" okDisabled={!dlg.text?.trim()}><label className="field" style={{ fontSize: 13 }}>Motivo de rechazo de la validación<textarea className="input" autoFocus rows={3} value={dlg.text || ''} onChange={(e) => setDlg({ ...dlg, text: e.target.value })} /></label></Dialog>}
           {importOpen && <ImportModal nextNum={nextNum} onClose={() => setImportOpen(false)} onImport={doImport} flash={flash} />}
           {toast && (

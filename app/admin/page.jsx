@@ -14,6 +14,7 @@ async function call(path, opts) {
   if (!res.ok) throw new Error(data.error || res.statusText);
   return data;
 }
+const COBRO = { active: 'Activa', trialing: 'En prueba', past_due: 'Pago pendiente', unpaid: 'Sin pagar', canceled: 'Cancelada', incomplete: 'Pago incompleto', incomplete_expired: 'No completado', paused: 'En pausa' };
 const th = { textAlign: 'left', padding: '8px 10px', fontSize: 12, letterSpacing: '.06em', textTransform: 'uppercase', color: mix(72), fontWeight: 600 };
 const td = { padding: '10px', borderTop: '1px solid var(--color-divider)', fontSize: 13.5, verticalAlign: 'top' };
 
@@ -167,11 +168,12 @@ export default function Admin() {
           <Card style={{ padding: 18, overflowX: 'auto' }}>
             <Kicker>Empresas ({d.empresas.length})</Kicker>
             <table style={{ width: '100%', borderCollapse: 'collapse', marginTop: 8 }}>
-              <thead><tr><th style={th}>Empresa</th><th style={th}>Secciones</th><th style={th}>Usuarios</th><th style={th}>Hallazgos</th><th style={th}>Estado</th><th style={th} /></tr></thead>
+              <thead><tr><th style={th}>Empresa</th><th style={th}>Secciones</th><th style={th}>Cobro</th><th style={th}>Usuarios</th><th style={th}>Hallazgos</th><th style={th}>Estado</th><th style={th} /></tr></thead>
               <tbody>{d.empresas.map((e) => (<React.Fragment key={e.id}>
                 <tr>
                   <td style={td}><b>{e.nombre}</b></td>
                   <td style={td}>{e.secciones.length} de {Object.keys(SECCIONES).length}<div style={{ fontSize: 12, color: mix(72) }}>Base: {d.planes.find((p) => p.id === e.plan_id)?.nombre}</div></td>
+                  <td style={td}>{e.suscripcion_estado ? (COBRO[e.suscripcion_estado] || e.suscripcion_estado) : 'Sin suscripción'}{e.suscripcion_intervalo && <div style={{ fontSize: 12, color: mix(72) }}>{e.suscripcion_intervalo}{e.suscripcion_cancela_al_vencer ? ' · cancela al vencer' : ''}</div>}</td>
                   <td style={td}>{e.usuarios}</td><td style={td}>{e.hallazgos}</td>
                   <td style={td}>{e.activa ? 'Activa' : 'Suspendida'}</td>
                   <td style={{ ...td, whiteSpace: 'nowrap' }}>
@@ -180,7 +182,7 @@ export default function Admin() {
                     <button className="btn btn-secondary" onClick={() => e.activa ? setConfirm(e) : patchEmpresa(e.id, { activa: true }, 'Empresa reactivada')}>{e.activa ? 'Suspender' : 'Reactivar'}</button>
                   </td>
                 </tr>
-                {open === e.id && <tr><td colSpan={6} style={{ padding: 0 }}><EmpresaPanel e={e} planes={d.planes} reload={reload} flash={flash} /></td></tr>}
+                {open === e.id && <tr><td colSpan={7} style={{ padding: 0 }}><EmpresaPanel e={e} planes={d.planes} reload={reload} flash={flash} /></td></tr>}
               </React.Fragment>))}</tbody>
             </table>
           </Card>

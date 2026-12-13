@@ -9,7 +9,7 @@ export async function GET() {
   const { res } = await requireSuper();
   if (res) return res;
   const empresas = await sql`
-    SELECT e.id, e.nombre, e.plan_id, e.secciones, e.activa, e.created_at,
+    SELECT e.*, -- e.* tolera que aún no existan las columnas de suscripción
       (SELECT count(*) FROM usuarios u WHERE u.empresa_id = e.id AND u.activo)::int AS usuarios,
       (SELECT count(*) FROM hallazgos h WHERE h.empresa_id = e.id)::int AS hallazgos
     FROM empresas e ORDER BY e.created_at`;
