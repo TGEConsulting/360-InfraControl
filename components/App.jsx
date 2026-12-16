@@ -1,7 +1,7 @@
 'use client';
 import React from 'react';
 import { LogoMark } from './Logo';
-import { Icon, Corners, mix, Dialog } from './ui';
+import { Icon, Corners, mix, Dialog, useFocusTrap } from './ui';
 import { Dashboard, Plan, Kanban, Tickets, Indicadores, Contratistas } from './screens';
 import { Detalle, Orden, Nuevo, otOf } from './screens2';
 import { ImportModal } from './ImportModal';
@@ -67,6 +67,9 @@ export default function App() {
   const [navOpen, setNavOpen] = React.useState(false);
   const [error, setError] = React.useState('');
   const timer = React.useRef(null);
+  const side = React.useRef(null);
+  // En celular el menú lateral es una ventana: retiene el foco, se cierra con Esc y devuelve el foco al botón.
+  useFocusTrap(side, () => setNavOpen(false), navOpen);
 
   const flash = React.useCallback((m) => { setToast(m); clearTimeout(timer.current); timer.current = setTimeout(() => setToast(''), 4200); }, []);
   // Regreso de Stripe Checkout: el webhook es quien activa la suscripción; aquí solo se avisa.
@@ -143,7 +146,7 @@ export default function App() {
   return (
     <div className="ic-shell" style={{ display: 'flex', minHeight: '100vh', background: 'var(--color-bg)', color: 'var(--color-text)', fontFamily: 'var(--font-body)' }}>
       {navOpen && <button className="ic-scrim" aria-label="Cerrar menú" onClick={() => setNavOpen(false)} />}
-      <aside className={'ic-side' + (navOpen ? ' open' : '')} style={{ width: 250, flex: 'none', background: 'var(--ic-sidebar)', borderRight: '1px solid var(--color-divider)', display: 'flex', flexDirection: 'column', position: 'sticky', top: 0, height: '100vh' }}>
+      <aside ref={side} className={'ic-side' + (navOpen ? ' open' : '')} style={{ width: 250, flex: 'none', background: 'var(--ic-sidebar)', borderRight: '1px solid var(--color-divider)', display: 'flex', flexDirection: 'column', position: 'sticky', top: 0, height: '100vh' }}>
         <div style={{ padding: '18px 16px 14px', borderBottom: '1px solid var(--color-divider)', display: 'flex', alignItems: 'center', gap: 11 }}>
           <LogoMark size={36} style={{ flex: 'none' }} />
           <div style={{ lineHeight: 1.1 }}>

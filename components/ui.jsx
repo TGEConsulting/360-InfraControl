@@ -10,55 +10,48 @@ export const Card = ({ children, style, className = '', ...rest }) => (
   <div className={`card blueprint ${className}`} style={style} {...rest}><Corners />{children}</div>
 );
 
-export const Kicker = ({ children, style }) => <div className="card-kicker" style={style}>{children}</div>;
+export const Kicker = ({ children, style, className = '' }) => <div className={`card-kicker ${className}`} style={style}>{children}</div>;
 
-export const Icon = ({ d, size = 15, sw = 1.6, style }) => (
-  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={sw} style={style} aria-hidden="true"><path d={d} /></svg>
+export const Icon = ({ d, size = 15, sw = 1.6, style, className }) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={sw} style={style} className={className} aria-hidden="true"><path d={d} /></svg>
 );
 
 export const PageHead = ({ title, sub, children }) => (
-  <div style={{ marginBottom: 16 }}><Hero title={title} sub={sub}>{children}</Hero></div>
+  <div className="ic-pagehead"><Hero title={title} sub={sub}>{children}</Hero></div>
 );
 
+// Fila con barra: `cols` es la plantilla de columnas (dato), el resto va en screens.css.
 export const BarRow = ({ cols, name, pct, color = 'var(--color-accent)', value, h = 16, dot }) => (
-  <div style={{ display: 'grid', gridTemplateColumns: cols, alignItems: 'center', gap: 10, fontSize: 12.5 }}>
-    <span style={{ display: 'flex', alignItems: 'center', gap: 8, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', color: dot ? undefined : mix(78) }}>
-      {dot && <span style={{ width: 9, height: 9, borderRadius: '50%', background: dot, flex: 'none' }} />}{name}
+  <div className="ic-barrow" style={{ '--cols': cols }}>
+    <span className={'ic-barrow-name' + (dot ? ' has-dot' : '')}>
+      {dot && <span className="ic-dot" style={{ '--c': dot }} />}{name}
     </span>
-    <div style={{ height: h, background: mix(7) }}><div style={{ height: '100%', width: pct, background: color }} /></div>
-    <strong style={{ textAlign: 'right' }}>{value}</strong>
+    <div className="ic-bar" style={{ '--bar-h': h + 'px' }}><i style={{ '--w': pct, '--c': color }} /></div>
+    <strong>{value}</strong>
   </div>
 );
 
 export const Timeline = ({ items }) => (
-  <div style={{ display: 'flex', flexDirection: 'column' }}>
+  <div className="ic-stack">
     {items.map((e, i) => (
-      <div key={i} style={{ display: 'grid', gridTemplateColumns: '14px 1fr', gap: 12 }}>
-        <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
-          <span style={{ width: 11, height: 11, borderRadius: '50%', background: e.color, border: '2px solid var(--color-bg)', boxShadow: `0 0 0 1px ${e.color}` }} />
-          <span style={{ flex: 1, width: 1, background: 'var(--color-divider)', minHeight: 12 }} />
+      <div key={i} className="ic-tl-item">
+        <div className="ic-tl-rail">
+          <span className="ic-tl-dot" style={{ '--c': e.color }} />
+          <span className="ic-tl-line" />
         </div>
-        <div style={{ paddingBottom: 16 }}>
-          <div style={{ fontSize: 13, fontFamily: 'var(--font-heading)', fontWeight: 600 }}>{e.action}</div>
-          <div style={{ fontSize: 12, color: mix(72), marginTop: 2 }}>{e.note}</div>
-          <div style={{ fontSize: 12, color: mix(72), marginTop: 3 }}>{e.time} · {e.user}</div>
+        <div className="ic-tl-body">
+          <div className="ic-tl-action">{e.action}</div>
+          <div className="ic-tl-note">{e.note}</div>
+          <div className="ic-tl-meta">{e.time} · {e.user}</div>
         </div>
       </div>
     ))}
   </div>
 );
 
-export const prioStyle = (p) => {
-  const c = p === 'Alta' ? 'err' : p === 'Baja' ? 'ok' : 'warn';
-  return { background: `var(--${c}-bg)`, color: `var(--${c})`, border: `1px solid color-mix(in srgb,var(--${c}) 35%,transparent)` };
-};
-
-export const statusStyle = (s) => {
-  if (s === 'Cerrado') return { background: 'var(--ok-bg)', color: 'var(--ok)', border: '1px solid color-mix(in srgb,var(--ok) 30%,transparent)' };
-  if (s === 'En proceso') return { background: 'var(--color-accent-100)', color: 'var(--color-accent-800)', border: '1px solid color-mix(in srgb,var(--color-accent) 30%,transparent)' };
-  if (s === 'Pendiente verificación') return { background: 'var(--warn-bg)', color: 'var(--warn)', border: '1px solid color-mix(in srgb,var(--warn) 30%,transparent)' };
-  return { background: 'var(--color-neutral-100)', color: 'var(--color-neutral-800)', border: '1px solid var(--color-divider)' };
-};
+// Clases de etiqueta para prioridad y estatus (el estilo vive en screens.css).
+export const prioClass = (p) => 'tag ' + (p === 'Alta' ? 'ic-tag-err' : p === 'Baja' ? 'ic-tag-ok' : 'ic-tag-warn');
+export const statusClass = (s) => 'tag ' + (s === 'Cerrado' ? 'ic-st-cerrado' : s === 'En proceso' ? 'ic-st-proceso' : s === 'Pendiente verificación' ? 'ic-st-pendiente' : 'ic-st-abierto');
 
 // Hace accionable con teclado (Enter / Espacio) un elemento no-botón.
 export const clickable = (fn) => ({
@@ -66,15 +59,53 @@ export const clickable = (fn) => ({
   onKeyDown: (e) => { if ((e.key === 'Enter' || e.key === ' ') && e.target === e.currentTarget) { e.preventDefault(); fn(e); } },
 });
 
+const FOCUSABLE = 'a[href],button:not([disabled]),input:not([disabled]):not([type="hidden"]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])';
+
+// Ventanas emergentes accesibles: al abrir lleva el foco adentro, Tab y Shift+Tab
+// no salen de la ventana, Esc la cierra y al cerrar el foco vuelve a donde estaba.
+export function useFocusTrap(ref, onClose, active = true) {
+  const closeRef = React.useRef(onClose);
+  closeRef.current = onClose;
+  // Se guarda en el render, antes de que autoFocus mueva el foco dentro de la ventana.
+  const opener = React.useRef(null);
+  const wasActive = React.useRef(false);
+  if (active && !wasActive.current && typeof document !== 'undefined') opener.current = document.activeElement;
+  wasActive.current = active;
+
+  React.useEffect(() => {
+    const box = ref.current;
+    if (!active || !box) return undefined;
+    const prev = opener.current;
+    const items = () => Array.from(box.querySelectorAll(FOCUSABLE)).filter((el) => el.getClientRects().length > 0);
+    if (!box.contains(document.activeElement)) (items()[0] || box).focus();
+    const onKey = (e) => {
+      if (e.key === 'Escape') { e.preventDefault(); closeRef.current && closeRef.current(); return; }
+      if (e.key !== 'Tab') return;
+      const list = items();
+      if (!list.length) { e.preventDefault(); box.focus(); return; }
+      const first = list[0], last = list[list.length - 1], cur = document.activeElement;
+      if (e.shiftKey && (cur === first || !box.contains(cur))) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && (cur === last || !box.contains(cur))) { e.preventDefault(); first.focus(); }
+    };
+    document.addEventListener('keydown', onKey);
+    return () => {
+      document.removeEventListener('keydown', onKey);
+      if (prev && prev !== document.body && document.contains(prev) && typeof prev.focus === 'function') prev.focus();
+    };
+  }, [ref, active]);
+}
+
 export const Dialog = ({ title, children, onCancel, onOk, okLabel = 'Aceptar', okDisabled }) => {
-  React.useEffect(() => { const k = (e) => { if (e.key === 'Escape') onCancel(); }; window.addEventListener('keydown', k); return () => window.removeEventListener('keydown', k); }, [onCancel]);
+  const box = React.useRef(null);
+  const titleId = React.useId();
+  useFocusTrap(box, onCancel);
   return (
     <div className="ic-dlg-back" onMouseDown={(e) => { if (e.target === e.currentTarget) onCancel(); }}>
-      <div className="card blueprint ic-dlg" role="dialog" aria-modal="true" aria-label={title}>
+      <div ref={box} tabIndex={-1} className="card blueprint ic-dlg" role="dialog" aria-modal="true" aria-labelledby={titleId}>
         <Corners />
-        <h4 style={{ margin: 0 }}>{title}</h4>
+        <h4 id={titleId} className="ic-m0">{title}</h4>
         {children}
-        <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8 }}>
+        <div className="ic-dlg-actions">
           <button className="btn btn-secondary" onClick={onCancel}>Cancelar</button>
           <button className="btn btn-primary" onClick={onOk} disabled={okDisabled}>{okLabel}</button>
         </div>
