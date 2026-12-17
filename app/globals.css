@@ -88,6 +88,8 @@ a{color:var(--color-accent-text)}
 .lp-card ul{list-style:none;margin:16px 0 0;padding:0}
 .lp-card li{position:relative;padding:9px 0 9px 26px;font-size:15px;border-top:1px solid #e7eaf5}
 .lp-card li::before{content:"";position:absolute;left:3px;top:15px;width:11px;height:6px;border-left:2px solid #0a7d89;border-bottom:2px solid #0a7d89;transform:rotate(-45deg)}
+.lp-precio{margin:10px 0 0!important;font-size:16px!important}.lp-precio b{font-size:30px;font-weight:700;color:#0a7d89}
+.lp-precio-anual,.lp-precio-nota{margin:6px 0 0!important;font-size:14px!important}
 .lp-ico{display:grid;place-items:center;width:46px;height:46px;border-radius:6px;background:#e1f6f8;color:#0a7d89}
 .lp-photo{position:relative;color:#fff;padding:120px 0;background:linear-gradient(100deg,rgba(7,9,32,.92),rgba(10,16,64,.72)),url(/landing/plant.jpg) center/cover no-repeat,linear-gradient(120deg,#0f1340,#0b2547)}
 .lp-photo-body{max-width:760px;margin-left:max(20px,calc((100% - 1160px)/2))}
@@ -189,6 +191,7 @@ html:not([data-theme="dark"]) .ic-login .ic-art{opacity:.55}
 [data-theme="dark"] .lp-card{background:#121639;border-color:#232a5c;box-shadow:none}
 [data-theme="dark"] .lp-card li{border-top-color:#232a5c}
 [data-theme="dark"] .lp-card li::before{border-color:#31cdd7}
+[data-theme="dark"] .lp-precio b{color:#31cdd7}
 [data-theme="dark"] .lp-ico{background:#10284a;color:#31cdd7}
 [data-theme="dark"] .lp-card:hover .lp-ico{background:#31cdd7;color:#0a0d24}
 [data-theme="dark"] .lp-steps li{background:#121639;border-color:#232a5c}

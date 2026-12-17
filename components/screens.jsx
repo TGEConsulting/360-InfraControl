@@ -277,10 +277,10 @@ export function Tickets({ view, openTicket }) {
 }
 
 // ───────── Indicadores
-export function Indicadores({ R }) {
-  const total = R.length, n = (s) => R.filter((x) => x.estatus === s).length;
-  const cerr = n('Cerrado'), crit = R.filter((x) => x.prio === 'Alta').length, enp = n('En proceso'), pen = n('Pendiente verificación');
-  const areas = countBy(R, (x) => x.area), elem = countBy(R, (x) => x.categoria), edi = countBy(R, (x) => x.edificio).slice(0, 4);
+// Los datos llegan ya calculados del servidor (/api/indicadores), que solo responde si la sección está contratada.
+export function Indicadores({ d }) {
+  const { total, cerrados: cerr, alta: crit, enProceso: enp, pendiente: pen, edificios: edi } = d;
+  const elem = d.elementoTop ? [d.elementoTop] : [], areas = d.areaTop ? [d.areaTop] : [];
   const P = (v) => pct(v, total) + '%';
   const ind = [
     ['Cumplimiento del Plan', P(cerr), P(cerr), 'var(--color-accent)', `${cerr} / ${total} cerrados`],
@@ -310,8 +310,8 @@ export function Indicadores({ R }) {
         <Card style={{ padding: 16 }}>
           <Kicker>Cumplimiento por área (% cerrados)</Kicker>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 10, marginTop: 12 }}>
-            {areas.slice(0, 5).map(([a, c]) => {
-              const p = pct(R.filter((x) => x.area === a && x.estatus === 'Cerrado').length, c);
+            {d.areas.map(([a, c, cerrados]) => {
+              const p = pct(cerrados, c);
               return <BarRow key={a} cols="200px 1fr 42px" name={a} pct={p + '%'} value={p + '%'} h={15} color={p >= 80 ? 'var(--ok)' : p >= 40 ? 'var(--warn)' : 'var(--err)'} />;
             })}
           </div>
@@ -334,10 +334,10 @@ export function Indicadores({ R }) {
 }
 
 // ───────── Contratistas
-export function Contratistas({ R }) {
-  const prov = countBy(R, (x) => x.proveedor || x.ejecutor);
-  const pie = R.filter((x) => x.proveedor === 'Proveedor Imp-Rex');
-  const pc = pie.filter((x) => x.estatus === 'Cerrado').length, pp = pie.filter((x) => x.estatus === 'En proceso').length;
+// Los datos llegan ya calculados del servidor (/api/contratistas), que solo responde si la sección está contratada.
+export function Contratistas({ d }) {
+  const prov = d.ejecutores;
+  const pie = { length: d.pie.asignados }, pc = d.pie.cerrados, pp = d.pie.enProceso;
   const mx = Math.max(1, ...prov.map((p) => p[1]));
   const big = { fontFamily: 'var(--font-heading)', fontWeight: 600, fontSize: 24 };
   return (
@@ -358,16 +358,16 @@ export function Contratistas({ R }) {
           <div style={{ borderTop: '1px solid var(--color-divider)', paddingTop: 12 }}>
             <Kicker style={{ marginBottom: 8 }}>Hallazgos por ejecutor / recurso</Kicker>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 9 }}>
-              {prov.slice(0, 5).map(([n, c]) => <BarRow key={n} cols="170px 1fr 26px" name={n} pct={Math.round((c / mx) * 100) + '%'} value={c} h={15} />)}
+              {prov.map(([n, c]) => <BarRow key={n} cols="170px 1fr 26px" name={n} pct={Math.round((c / mx) * 100) + '%'} value={c} h={15} />)}
             </div>
           </div>
         </Card>
         <Card style={{ gap: 10 }}>
           <Kicker>Ejecutores del Plan</Kicker>
-          {prov.slice(0, 5).map(([n, c], i) => (
+          {prov.map(([n, c, cerr], i) => (
             <div key={n} style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '11px 0', borderBottom: `1px solid ${mix(7)}` }}>
               <span style={{ width: 26, height: 26, flex: 'none', display: 'grid', placeItems: 'center', fontFamily: 'var(--font-heading)', fontWeight: 600, fontSize: 13, border: '1px solid var(--color-divider)' }}>{i + 1}</span>
-              <div style={{ flex: 1, minWidth: 0 }}><div style={{ fontSize: 13.5, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{n}</div><div style={{ fontSize: 12, color: mix(72) }}>{c} hallazgos · {R.filter((x) => (x.proveedor || x.ejecutor) === n && x.estatus === 'Cerrado').length} cerrados</div></div>
+              <div style={{ flex: 1, minWidth: 0 }}><div style={{ fontSize: 13.5, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{n}</div><div style={{ fontSize: 12, color: mix(72) }}>{c} hallazgos · {cerr} cerrados</div></div>
               <span style={{ fontFamily: 'var(--font-heading)', fontWeight: 600, fontSize: 16, color: 'var(--color-accent-text)' }}>{c}</span>
             </div>
           ))}

@@ -4,6 +4,7 @@ import { Icon } from './ui';
 import { NetworkArt } from './BrandArt';
 import Reveal from './Reveal';
 import ThemeToggle from './ThemeToggle';
+import { SECCIONES, fmtPrecio } from '@/lib/plans';
 
 const MODULES = [
   { icon: 'M9 4H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2h-3M8 11h8M8 15h6M9 2h6a1 1 0 0 1 1 1v2a1 1 0 0 1-1 1H9a1 1 0 0 1-1-1V3a1 1 0 0 1 1-1z', title: 'Plan de infraestructura', text: 'Fuente única de verdad del plan: cada hallazgo con área, edificio, norma, prioridad y fecha programada.', items: ['Registro y filtros por estatus', 'Búsqueda por área, equipo o norma', 'Importación masiva desde Excel'] },
@@ -23,7 +24,31 @@ const STEPS = [
 
 const STATS = [['4', 'estatus de flujo'], ['7', 'puntos de checklist por orden'], ['1 clic', 'ticket y OT automáticos'], ['Excel', 'importación masiva de hallazgos']];
 
-export default function Landing() {
+// Paquetes con precios por escrito. Los precios los edita el superadmin; vacío = "Precio por definir".
+function Paquetes({ planes }) {
+  if (!planes?.length) return null;
+  return (
+    <section className="lp-section" id="paquetes">
+      <div className="lp-wrap">
+        <h2 className="lp-h2">Paquetes <em>y precios</em></h2>
+        <p className="lp-sub">Cada paquete habilita sus secciones. Puedes cambiar de paquete cuando tu planta lo necesite.</p>
+        <div className="lp-cards">
+          {planes.map((p) => (
+            <article key={p.id} className="lp-card lp-plan">
+              <h3>{p.nombre}</h3>
+              <p className="lp-precio">{p.precio_mensual != null ? <><b>{fmtPrecio(p.precio_mensual)}</b> MXN + IVA al mes</> : <b>Precio por definir</b>}</p>
+              {p.precio_anual != null && <p className="lp-precio-anual">o {fmtPrecio(p.precio_anual)} MXN + IVA al año</p>}
+              {p.nota && <p className="lp-precio-nota">{p.nota}</p>}
+              <ul>{p.secciones.map((k) => <li key={k}>{SECCIONES[k] || k}</li>)}</ul>
+            </article>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+export default function Landing({ planes = [] }) {
   return (
     <div className="lp">
       <Reveal />
@@ -33,7 +58,7 @@ export default function Landing() {
           <span className="lp-prod">InfraControl 360</span>
         </a>
         <nav className="lp-links" aria-label="Principal">
-          <a href="#modulos">Módulos</a><a href="#flujo">Flujo</a><a href="#contacto">Contacto</a>
+          <a href="#modulos">Módulos</a><a href="#flujo">Flujo</a>{planes.length > 0 && <a href="#paquetes">Paquetes</a>}<a href="#contacto">Contacto</a>
           <a className="lp-btn lp-btn-outline" href="/login">Iniciar sesión</a>
           <ThemeToggle className="lp-theme" />
         </nav>
@@ -91,6 +116,8 @@ export default function Landing() {
           </ol>
         </div>
       </section>
+
+      <Paquetes planes={planes} />
 
       <section className="lp-final" id="contacto">
         <NetworkArt seed={5} n={26} />

@@ -6,8 +6,9 @@ import { Dashboard, Plan, Kanban, Tickets, Indicadores, Contratistas } from './s
 import { Detalle, Orden, Nuevo, otOf } from './screens2';
 import { ImportModal } from './ImportModal';
 import { Team } from './Team';
+import { Suscripcion } from './Suscripcion';
 import { useTheme } from './ThemeToggle';
-import { ROLES } from '@/lib/plans';
+import { ROLES, SECCIONES, REGLAS } from '@/lib/plans';
 
 const NAV = [
   ['Operación', [
@@ -22,7 +23,7 @@ const NAV = [
     ['contratistas', 'Contratistas PIE', 'M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM22 21v-2a4 4 0 0 0-3-3.87M16 3.13A4 4 0 0 1 16 11'],
   ]],
 ];
-const CRUMB = { equipo: 'Equipo y accesos', dashboard: 'Dashboard', plan: 'Plan de Infraestructura', kanban: 'Tablero Kanban', tickets: 'Tickets', nuevo: 'Nuevo Hallazgo', indicadores: 'Indicadores', contratistas: 'Contratistas PIE' };
+const CRUMB = { equipo: 'Equipo y accesos', suscripcion: 'Suscripción', dashboard: 'Dashboard', plan: 'Plan de Infraestructura', kanban: 'Tablero Kanban', tickets: 'Tickets', nuevo: 'Nuevo Hallazgo', indicadores: 'Indicadores', contratistas: 'Contratistas PIE' };
 const sectionLabel = { fontSize: 12, letterSpacing: '.12em', textTransform: 'uppercase', color: mix(72) };
 const navBase = { display: 'flex', alignItems: 'center', gap: 11, padding: '9px 16px', fontFamily: 'var(--font-heading)', fontWeight: 600, fontSize: 14.5, letterSpacing: '.01em', cursor: 'pointer', borderLeft: '2px solid transparent', background: 'none', border: 0, borderLeftWidth: 2, borderLeftStyle: 'solid', width: '100%', textAlign: 'left' };
 
@@ -32,6 +33,25 @@ async function api(path, opts) {
   if (!res.ok) throw new Error((await res.json().catch(() => ({}))).error || res.statusText);
   return res.json();
 }
+
+// Carga los datos de una sección desde su endpoint (el servidor responde 403 si la sección no está contratada).
+function Remote({ path, dep, children }) {
+  const [st, setSt] = React.useState({ d: null, e: '' });
+  React.useEffect(() => {
+    let vivo = true;
+    api(path).then((d) => vivo && setSt({ d, e: '' })).catch((e) => vivo && setSt({ d: null, e: e.message }));
+    return () => { vivo = false; };
+  }, [path, dep]);
+  if (st.e) return <NoIncluida msg={st.e} />;
+  if (!st.d) return <div style={{ padding: 40, color: mix(72) }}>Cargando…</div>;
+  return children(st.d);
+}
+const NoIncluida = ({ msg = 'Esta sección no está incluida en el paquete de tu empresa.' }) => (
+  <section className="ic-screen" style={{ padding: '40px 28px', maxWidth: 720 }}>
+    <h3 style={{ marginTop: 0 }}>Sección no disponible</h3>
+    <p style={{ color: mix(72), fontSize: 14 }}>{msg} Para activarla, pide a TGE Consulting un cambio de paquete.</p>
+  </section>
+);
 
 export default function App() {
   const [R, setR] = React.useState(null);
@@ -48,18 +68,32 @@ export default function App() {
   const [error, setError] = React.useState('');
   const timer = React.useRef(null);
 
-  const flash = (m) => { setToast(m); clearTimeout(timer.current); timer.current = setTimeout(() => setToast(''), 4200); };
+  const flash = React.useCallback((m) => { setToast(m); clearTimeout(timer.current); timer.current = setTimeout(() => setToast(''), 4200); }, []);
+  // Regreso de Stripe Checkout: el webhook es quien activa la suscripción; aquí solo se avisa.
+  React.useEffect(() => {
+    const q = new URLSearchParams(window.location.search).get('suscripcion');
+    if (!q) return;
+    setRoute('suscripcion');
+    flash(q === 'ok' ? 'Pago recibido. La suscripción se activa en cuanto Stripe la confirme.' : 'Pago cancelado. No se hizo ningún cargo.');
+    window.history.replaceState(null, '', '/app');
+  }, [flash]);
   React.useEffect(() => {
     api('/api/me').then((m) => {
       if (m.viaSuper && !m.empresa) { window.location.href = '/admin'; return; }
-      setMe(m); return api('/api/hallazgos').then(setR);
+      setMe(m);
+      // Sin ninguna sección de hallazgos contratada no se piden datos (el servidor respondería 403).
+      return REGLAS.verHallazgos(m.empresa.secciones) ? api('/api/hallazgos').then(setR) : setR([]);
     }).catch((e) => setError(e.message));
   }, []);
 
   if (error) return <div style={{ padding: 40 }}>No se pudo cargar la base de datos: {error}</div>;
   if (!R || !me) return <div style={{ padding: 40, color: mix(72) }}>Cargando InfraControl 360…</div>;
 
+  const has = (k) => me.empresa.secciones.includes(k);
   const go = (r) => { setRoute(r); setNavOpen(false); };
+  const canCreate = me.perms.crear && REGLAS.crearHallazgo(me.empresa.secciones);
+  // Rutas de secciones no contratadas muestran un aviso; el servidor también las bloquea.
+  const permitida = (r) => (r in SECCIONES ? has(r) : ['detalle', 'nuevo'].includes(r) ? REGLAS.verHallazgos(me.empresa.secciones) && (r !== 'nuevo' || canCreate) : true);
   const selR = R.find((x) => x.id === selId) || R[0];
   const openTicket = (id) => { setSelId(id); setRoute('detalle'); };
 
@@ -73,9 +107,12 @@ export default function App() {
   const actions = {
     setStatus: (id, estatus, msg) => {
       const r = R.find((x) => x.id === id); let checklist = r.checklist;
+      const validacion = estatus === 'Cerrado' ? { estado: 'Aprobada', motivo: '' } : r.validacion;
+      // El checklist solo viaja si la empresa tiene Órdenes de Trabajo (el servidor lo rechaza si no).
+      if (!has('orden') || !checklist) { patch(id, { estatus, validacion }, msg); return; }
       if (estatus === 'Cerrado') checklist = checklist.map((x) => ({ ...x, done: true }));
       if (estatus === 'Abierto') checklist = checklist.map((x) => ({ ...x, done: false }));
-      patch(id, { estatus, checklist, validacion: estatus === 'Cerrado' ? { estado: 'Aprobada', motivo: '' } : r.validacion }, msg);
+      patch(id, { estatus, checklist, validacion }, msg);
     },
     toggleCheck: (id, i) => { const r = R.find((x) => x.id === id); patch(id, { checklist: r.checklist.map((c, k) => (k === i ? { ...c, done: !c.done } : c)) }); },
     setPrio: (id, prio) => patch(id, { prio }, 'Prioridad actualizada a ' + prio),
@@ -101,7 +138,7 @@ export default function App() {
   });
   const nextNum = R.reduce((m, r) => Math.max(m, parseInt(String(r.id).slice(-6), 10)), 0);
   const active = route === 'detalle' ? 'plan' : route;
-  const crumb = route === 'detalle' ? selR.id : route === 'orden' ? otOf(selR) : CRUMB[route];
+  const crumb = route === 'detalle' ? selR?.id : route === 'orden' ? (selR ? otOf(selR) : '') : CRUMB[route];
 
   return (
     <div className="ic-shell" style={{ display: 'flex', minHeight: '100vh', background: 'var(--color-bg)', color: 'var(--color-text)', fontFamily: 'var(--font-body)' }}>
@@ -127,6 +164,7 @@ export default function App() {
           {me.perms.usuarios && (<>
             <div style={{ ...sectionLabel, padding: '12px 16px 4px' }}>Administración</div>
             <button className="ic-hover" aria-current={active === 'equipo' ? 'page' : undefined} onClick={() => go('equipo')} style={{ ...navBase, color: active === 'equipo' ? 'var(--color-accent-text)' : mix(78), background: active === 'equipo' ? 'color-mix(in srgb,var(--color-accent) 13%,transparent)' : 'none', borderLeftColor: active === 'equipo' ? 'var(--color-accent)' : 'transparent' }}><Icon d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM22 21v-2a4 4 0 0 0-3-3.87M16 3.13A4 4 0 0 1 16 11" size={17} sw={1.5} /><span>Equipo y accesos</span></button>
+            <button className="ic-hover" aria-current={active === 'suscripcion' ? 'page' : undefined} onClick={() => go('suscripcion')} style={{ ...navBase, color: active === 'suscripcion' ? 'var(--color-accent-text)' : mix(78), background: active === 'suscripcion' ? 'color-mix(in srgb,var(--color-accent) 13%,transparent)' : 'none', borderLeftColor: active === 'suscripcion' ? 'var(--color-accent)' : 'transparent' }}><Icon d="M2 7h20v12H2zM2 11h20M6 15h4" size={17} sw={1.5} /><span>Suscripción</span></button>
           </>)}
         </nav>
         <div style={{ padding: '12px 16px', borderTop: '1px solid var(--color-divider)', display: 'flex', alignItems: 'center', gap: 10 }}>
@@ -154,11 +192,11 @@ export default function App() {
           <div className="ic-search" style={{ flex: 1, maxWidth: 420, marginLeft: 8 }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 8, background: 'var(--color-surface)', border: '1px solid var(--color-divider)', padding: '8px 11px' }}>
               <Icon d="M21 21l-4.3-4.3M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14z" style={{ color: mix(72), flex: 'none' }} />
-              <input aria-label="Buscar" placeholder="Buscar ticket, área, equipo, norma…" value={query} onChange={(e) => setQuery(e.target.value)} onFocus={() => { if (!['plan', 'tickets'].includes(route)) go('plan'); }} style={{ border: 0, background: 'transparent', outline: 'none', font: 'inherit', fontSize: 13, color: 'var(--color-text)', width: '100%', padding: '4px 0' }} />
+              <input aria-label="Buscar" placeholder="Buscar ticket, área, equipo, norma…" value={query} onChange={(e) => setQuery(e.target.value)} onFocus={() => { if (!['plan', 'tickets'].includes(route) && (has('plan') || has('tickets'))) go(has('plan') ? 'plan' : 'tickets'); }} style={{ border: 0, background: 'transparent', outline: 'none', font: 'inherit', fontSize: 13, color: 'var(--color-text)', width: '100%', padding: '4px 0' }} />
             </div>
           </div>
           <div style={{ flex: 1 }} />
-          {me.perms.crear && <button className="btn btn-primary" aria-label="Nuevo Hallazgo" onClick={() => go('nuevo')}><Icon d="M12 5v14M5 12h14" sw={1.8} /><span className="t">Nuevo Hallazgo</span></button>}
+          {canCreate && <button className="btn btn-primary" aria-label="Nuevo Hallazgo" onClick={() => go('nuevo')}><Icon d="M12 5v14M5 12h14" sw={1.8} /><span className="t">Nuevo Hallazgo</span></button>}
           <button className="btn btn-secondary" onClick={logout}>Salir</button>
           <button className="btn btn-secondary btn-icon" onClick={toggleTheme} title="Cambiar tema" aria-label="Cambiar tema">
             <Icon size={17} d={theme === 'dark' ? 'M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4' : 'M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z'} />
@@ -166,16 +204,20 @@ export default function App() {
         </header>
 
         <main className="ic-scroll ic-main" style={{ flex: 1, overflowY: 'auto' }}>
+          {!permitida(route) && <NoIncluida />}
           {route === 'dashboard' && <Dashboard R={R} go={go} />}
-          {route === 'plan' && <Plan R={R} view={view} filter={filter} setFilter={setFilter} openTicket={openTicket} go={go} openImport={() => setImportOpen(true)} canCreate={me.perms.crear} canImport={me.empresa.secciones.includes('importar')} />}
-          {route === 'kanban' && <Kanban R={R} openTicket={openTicket} setStatus={actions.setStatus} />}
-          {route === 'tickets' && <Tickets view={view} openTicket={openTicket} />}
-          {route === 'detalle' && <Detalle key={selR.id} r={selR} go={go} actions={actions} />}
-          {route === 'orden' && <Orden r={selR} go={go} actions={actions} />}
-          {route === 'nuevo' && <Nuevo go={go} onCreate={create} />}
-          {route === 'indicadores' && <Indicadores R={R} />}
-          {route === 'contratistas' && <Contratistas R={R} />}
+          {permitida(route) && (<>
+            {route === 'plan' && <Plan R={R} view={view} filter={filter} setFilter={setFilter} openTicket={openTicket} go={go} openImport={() => setImportOpen(true)} canCreate={canCreate} canImport={has('importar')} />}
+            {route === 'kanban' && <Kanban R={R} openTicket={openTicket} setStatus={actions.setStatus} />}
+            {route === 'tickets' && <Tickets view={view} openTicket={openTicket} />}
+            {route === 'detalle' && selR && <Detalle key={selR.id} r={selR} go={go} actions={actions} conOrden={has('orden')} />}
+            {route === 'orden' && selR && <Orden r={selR} go={go} actions={actions} />}
+            {route === 'nuevo' && <Nuevo go={go} onCreate={create} />}
+            {route === 'indicadores' && <Remote path="/api/indicadores" dep={R}>{(d) => <Indicadores d={d} />}</Remote>}
+            {route === 'contratistas' && <Remote path="/api/contratistas" dep={R}>{(d) => <Contratistas d={d} />}</Remote>}
+          </>)}
           {route === 'equipo' && me.perms.usuarios && <Team me={me} flash={flash} />}
+          {route === 'suscripcion' && me.perms.usuarios && <Suscripcion flash={flash} />}
           {dlg?.kind === 'reject' && <Dialog title="Rechazar validación" onCancel={() => setDlg(null)} onOk={() => { actions.doReject(dlg.id, dlg.text); setDlg(null); }} okLabel="Rechazar" okDisabled={!dlg.text?.trim()}><label className="field" style={{ fontSize: 13 }}>Motivo de rechazo de la validación<textarea className="input" autoFocus rows={3} value={dlg.text || ''} onChange={(e) => setDlg({ ...dlg, text: e.target.value })} /></label></Dialog>}
           {importOpen && <ImportModal nextNum={nextNum} onClose={() => setImportOpen(false)} onImport={doImport} flash={flash} />}
           {toast && (

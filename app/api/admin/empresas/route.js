@@ -2,18 +2,19 @@ import { NextResponse } from 'next/server';
 import sql from '@/lib/db';
 import { requireSuper } from '@/lib/session';
 import { createInvitation } from '@/lib/invites';
+import { planDeFila } from '@/lib/plans';
 export const dynamic = 'force-dynamic';
 
 export async function GET() {
   const { res } = await requireSuper();
   if (res) return res;
   const empresas = await sql`
-    SELECT e.id, e.nombre, e.plan_id, e.secciones, e.activa, e.created_at,
+    SELECT e.*, -- e.* tolera que aún no existan las columnas de suscripción
       (SELECT count(*) FROM usuarios u WHERE u.empresa_id = e.id AND u.activo)::int AS usuarios,
       (SELECT count(*) FROM hallazgos h WHERE h.empresa_id = e.id)::int AS hallazgos
     FROM empresas e ORDER BY e.created_at`;
-  const planes = await sql`SELECT id, nombre, secciones FROM planes ORDER BY orden`;
-  return NextResponse.json({ empresas, planes });
+  const planes = await sql`SELECT p.*, (SELECT count(*) FROM empresas e WHERE e.plan_id = p.id) AS empresas FROM planes p ORDER BY p.orden`;
+  return NextResponse.json({ empresas, planes: planes.map(planDeFila) });
 }
 
 // POST { nombre, plan_id, adminEmail? } → crea la empresa con las secciones de ese paquete (plantilla inicial) y devuelve el enlace de invitación de su primer administrador.
