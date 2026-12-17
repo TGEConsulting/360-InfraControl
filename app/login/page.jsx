@@ -4,6 +4,7 @@ import ThemeToggle from '@/components/ThemeToggle';
 import React from 'react';
 import { Corners } from '@/components/ui';
 import { NetworkArt } from '@/components/BrandArt';
+import { LogIn, TriangleExclamationPoint } from 'lucide-react';
 
 export default function Login() {
   const [email, setEmail] = React.useState('');
@@ -22,23 +23,23 @@ export default function Login() {
   return (
     <main className="ic-login"><ThemeToggle className="btn btn-secondary btn-icon ic-login-theme" />
       <NetworkArt seed={21} n={46} />
-      <form onSubmit={submit} className="card blueprint elev-lg ic-login-card" style={{ position: 'relative', width: 'min(380px,100%)', padding: 28, backdropFilter: 'blur(10px)', display: 'flex', flexDirection: 'column', gap: 16 }}>
+      <form onSubmit={submit} className="card blueprint elev-lg ic-login-card ic-login-form" noValidate>
         <Corners />
-        <div style={{ display: 'flex', alignItems: 'center', gap: 11 }}>
+        <div className="ic-login-head">
           <Logo height={50} />
-          <div style={{ fontFamily: 'var(--font-heading)', fontWeight: 600, fontSize: 15, letterSpacing: '.04em', textTransform: 'uppercase', paddingLeft: 11, borderLeft: '1px solid var(--color-divider)', color: 'color-mix(in srgb,var(--color-text) 80%,transparent)' }}>InfraControl 360</div>
+          <div className="ic-login-product">InfraControl 360</div>
         </div>
-        <label className="field" style={{ fontSize: 13, display: 'flex', flexDirection: 'column', gap: 6 }}>
-          Correo
-          <input className="input" type="email" autoFocus autoComplete="username" value={email} onChange={(e) => setEmail(e.target.value)} />
-        </label>
-        <label className="field" style={{ fontSize: 13, display: 'flex', flexDirection: 'column', gap: 6 }}>
-          Contraseña
-          <input className="input" type="password" autoComplete="current-password" value={pw} onChange={(e) => setPw(e.target.value)} aria-invalid={!!err} />
-        </label>
-        {err && <div role="alert" style={{ fontSize: 13, color: 'var(--err)' }}>{err}</div>}
-        <button className="btn btn-primary" type="submit" disabled={busy || !email || !pw}>{busy ? 'Verificando…' : 'Entrar'}</button>
-        <div style={{ fontSize: 12, color: 'color-mix(in srgb,var(--color-text) 72%,transparent)' }}>¿Sin cuenta? Pide a tu administrador un enlace de invitación.</div>
+        <div className="field">
+          <label htmlFor="login-email">Correo <span className="ic-req" aria-hidden="true">*</span></label>
+          <input id="login-email" className="input" type="email" required aria-required="true" autoFocus autoComplete="username" value={email} onChange={(e) => setEmail(e.target.value)} />
+        </div>
+        <div className="field">
+          <label htmlFor="login-pw">Contraseña <span className="ic-req" aria-hidden="true">*</span></label>
+          <input id="login-pw" className="input" type="password" required aria-required="true" autoComplete="current-password" value={pw} onChange={(e) => setPw(e.target.value)} aria-invalid={!!err} aria-describedby={err ? 'login-err' : undefined} />
+          {err && <div id="login-err" role="alert" className="ic-login-error"><TriangleExclamationPoint size={16} strokeWidth={1.5} aria-hidden="true" />{err}</div>}
+        </div>
+        <button className="btn btn-primary" type="submit" disabled={busy || !email || !pw}><LogIn size={16} strokeWidth={1.5} aria-hidden="true" />{busy ? 'Verificando…' : 'Entrar'}</button>
+        <div className="ic-login-note">¿Sin cuenta? Pide a tu administrador un enlace de invitación.</div>
       </form>
     </main>
   );
