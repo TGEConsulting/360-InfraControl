@@ -1,7 +1,8 @@
 import React from 'react';
 
-// Paleta corporativa (muestreada de la imagen de referencia)
-export const BRAND = { navy: '#0a0b26', navy2: '#101540', cyan: '#31cdd7', blue: '#187ed9', red: '#db1a36', amber: '#f1a04f' };
+// Paleta de la malla decorativa con la marca TGE (manual de TGE UI): azul claro y verde sobre la banda azul.
+// Las claves se conservan; red/amber ya no son rojo ni ámbar porque esos colores quedan solo para estados.
+export const BRAND = { navy: '#001A33', navy2: '#002C57', cyan: '#7FB2E5', blue: '#E6EEF7', red: '#0A9643', amber: '#3FBF7A' };
 
 const rng = (seed) => () => { seed |= 0; seed = (seed + 0x6d2b79f5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
 const W = 900, H = 300;

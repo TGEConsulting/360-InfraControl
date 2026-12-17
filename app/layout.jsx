@@ -1,7 +1,9 @@
 import { Barlow, Barlow_Condensed } from 'next/font/google';
+import './tge-ui/tokens.css';
 import './industry.css';
 import './globals.css';
 import './screens.css';
+import './tge-brand.css';
 
 export const metadata = { title: 'InfraControl 360', description: 'Gestión de hallazgos, tickets y órdenes de trabajo' };
 

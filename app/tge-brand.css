@@ -1,0 +1,114 @@
+/* ───── Marca TGE en InfraControl 360 ─────
+   Conecta las variables propias de la app (sistema "Industry" y globals.css)
+   con las variables de TGE UI (app/tge-ui/tokens.css). Se carga al final para
+   que mande sobre los colores anteriores (gris azulado y cian).
+   Regla del manual TGE: azul #003A71 para acción, verde solo de marca,
+   colores de estado solo para estado. */
+
+/* Constantes de marca que no cambian con el tema (la banda de título fija
+   data-theme="dark" en su propio elemento y necesita el azul de siempre). */
+:root{
+  --ic-brand-navy:#003A71;
+  --ic-brand-navy-deep:#002C57;
+  --ic-brand-navy-ink:#001A33;
+  --ic-brand-sky:#7FB2E5;
+  --ic-brand-green:#0A9643;
+  --ic-brand-green-light:#3FBF7A;
+  --ic-brand-green-btn:#087A37;
+}
+
+/* Variables de la app → variables TGE (mismo bloque en claro y oscuro: los
+   valores de TGE ya cambian solos con data-theme). */
+:root,[data-theme="dark"]{
+  --color-bg:var(--tge-color-bg);
+  --color-surface:var(--tge-color-surface);
+  --color-text:var(--tge-color-text);
+  --color-divider:var(--tge-color-border);
+  --color-accent:var(--tge-color-primary);
+  --color-accent-text:var(--tge-color-primary);
+  --color-accent-100:var(--tge-color-primary-soft);
+  --color-accent-200:var(--tge-color-primary-soft);
+  --color-accent-600:var(--tge-color-primary-hover);
+  --color-accent-700:var(--ic-brand-navy);
+  --color-accent-800:var(--tge-color-primary-hover);
+  --color-accent-2:var(--tge-color-primary);
+  --color-accent-2-100:var(--tge-color-primary-soft);
+  --color-accent-2-800:var(--tge-color-primary-hover);
+  --color-neutral-100:color-mix(in srgb,var(--tge-color-text) 6%,var(--tge-color-surface));
+  --color-neutral-200:color-mix(in srgb,var(--tge-color-text) 10%,var(--tge-color-surface));
+  --color-neutral-500:var(--tge-color-text-subtle);
+  --color-neutral-800:var(--tge-color-text-muted);
+  --color-neutral-900:var(--tge-color-text);
+  --ok:var(--tge-color-success);--ok-bg:var(--tge-color-success-soft);
+  --warn:var(--tge-color-warning);--warn-bg:var(--tge-color-warning-soft);
+  --err:var(--tge-color-danger);--err-bg:var(--tge-color-danger-soft);
+  --ic-sidebar:var(--tge-color-surface);
+  --ic-muted:var(--tge-color-text-muted);
+  --shadow-sm:var(--tge-shadow-sm);--shadow-md:var(--tge-shadow-md);--shadow-lg:var(--tge-shadow-lg);
+}
+
+/* Botón principal: azul TGE con su texto (blanco en claro, oscuro en modo oscuro). */
+.btn-primary,.seg-opt:has(input:checked){background:var(--tge-color-primary);border-color:var(--tge-color-primary);color:var(--tge-color-on-primary)}
+.btn-primary:hover:not(:disabled){background:var(--tge-color-primary-hover);border-color:var(--tge-color-primary-hover)}
+.btn-primary:active:not(:disabled){background:var(--tge-color-primary-hover)}
+.btn-primary:hover:not(:disabled){box-shadow:0 10px 24px -8px color-mix(in srgb,var(--tge-color-primary) 55%,transparent)}
+:focus-visible{outline-color:var(--tge-color-focus)}
+[role="button"]:focus-visible{outline-color:var(--tge-color-focus)}
+
+/* Etiquetas y estados. "En proceso" usa el color de información del manual. */
+[data-theme="dark"] .tag-neutral{background:var(--color-neutral-100);color:var(--tge-color-text-muted)}
+.tag.ic-st-proceso{background:var(--tge-color-info-soft);color:var(--tge-color-info);border-color:color-mix(in srgb,var(--tge-color-info) 30%,transparent)}
+[data-theme="dark"] .tag-accent{background:var(--tge-color-primary-soft);color:var(--tge-color-primary)}
+
+/* Menú lateral, avatar, aviso y franja de superadmin */
+.ic-avatar{background:var(--ic-brand-navy);color:#fff}
+[data-theme="dark"] .ic-avatar{background:var(--tge-color-primary);color:var(--tge-color-on-primary)}
+.card:not([draggable="true"]):hover{border-color:color-mix(in srgb,var(--tge-color-primary) 45%,var(--tge-color-border));box-shadow:0 14px 30px -16px color-mix(in srgb,var(--tge-color-primary) 40%,transparent)}
+
+/* Banda de título y fondo de inicio de sesión: azul TGE en lugar del navy morado con cian */
+.ic-hero{background:radial-gradient(120% 160% at 100% 0%,color-mix(in srgb,var(--ic-brand-navy) 70%,var(--ic-brand-sky)) 0%,transparent 55%),linear-gradient(115deg,var(--ic-brand-navy-ink) 0%,var(--ic-brand-navy-deep) 55%,var(--ic-brand-navy) 100%);border-color:color-mix(in srgb,var(--ic-brand-sky) 30%,transparent)}
+.ic-hero::after{background:linear-gradient(90deg,var(--ic-brand-sky),var(--ic-brand-green) 70%,var(--ic-brand-green-light))}
+.ic-hero .tag-outline{color:var(--ic-brand-sky);border-color:color-mix(in srgb,var(--ic-brand-sky) 60%,transparent)}
+.ic-login{background:radial-gradient(90% 120% at 85% 10%,var(--ic-brand-navy) 0%,transparent 55%),linear-gradient(120deg,var(--ic-brand-navy-ink) 0%,var(--ic-brand-navy-deep) 60%,var(--ic-brand-navy) 100%)}
+html:not([data-theme="dark"]) .ic-login{background:radial-gradient(90% 120% at 85% 10%,#CFE0F2 0%,transparent 55%),linear-gradient(120deg,var(--tge-color-bg) 0%,var(--tge-color-primary-soft) 60%,#E7F5EC 100%)}
+[data-theme="dark"] .ic-login-card{background:color-mix(in srgb,var(--tge-color-surface) 88%,transparent)}
+
+/* Página de venta (landing): mismo azul y verde TGE */
+.lp{--lp-navy:var(--ic-brand-navy-ink);--lp-navy2:var(--ic-brand-navy-deep);--lp-cyan:var(--ic-brand-sky);--lp-amber:var(--ic-brand-green-light);--lp-ink:#0F172A;background:var(--tge-color-bg)}
+.lp-mark{border-color:color-mix(in srgb,var(--ic-brand-sky) 60%,transparent);background:color-mix(in srgb,var(--ic-brand-navy-ink) 50%,transparent)}
+.lp-btn-amber{background:var(--ic-brand-green-btn);color:#fff}
+.lp-hero{background:var(--ic-brand-navy-ink)}
+.lp-hero-bg{background:linear-gradient(100deg,rgba(0,26,51,.94) 0%,rgba(0,44,87,.82) 45%,rgba(0,58,113,.55) 100%),url(/landing/hero.jpg) center/cover no-repeat,linear-gradient(120deg,var(--ic-brand-navy-ink),var(--ic-brand-navy))}
+.lp-hero::after{background:linear-gradient(90deg,var(--ic-brand-sky),var(--ic-brand-green) 70%,var(--ic-brand-green-light))}
+.lp-h2 em{color:var(--ic-brand-navy)}
+.lp-sub,.lp-card p,.lp-steps p{color:#475569}
+.lp-card{border-color:var(--tge-color-border);box-shadow:var(--tge-shadow-sm)}
+.lp-card li{border-top-color:var(--tge-color-border)}
+.lp-card li::before{border-color:var(--ic-brand-green-btn)}
+.lp-precio b{color:var(--ic-brand-navy)}
+.lp-ico{background:var(--tge-color-primary-soft);color:var(--ic-brand-navy)}
+.lp-photo{background:linear-gradient(100deg,rgba(0,26,51,.92),rgba(0,44,87,.72)),url(/landing/plant.jpg) center/cover no-repeat,linear-gradient(120deg,var(--ic-brand-navy-deep),var(--ic-brand-navy))}
+.lp-steps li{border-color:var(--tge-color-border);border-top-color:var(--ic-brand-navy);background:var(--tge-color-surface)}
+.lp-final{background:radial-gradient(90% 120% at 85% 10%,var(--ic-brand-navy) 0%,transparent 55%),linear-gradient(120deg,var(--ic-brand-navy-ink),var(--ic-brand-navy-deep) 60%,var(--ic-brand-navy))}
+.lp-foot{background:var(--ic-brand-navy-ink)}
+.lp-foot a{color:var(--ic-brand-sky)}
+.lp-card:hover{border-color:var(--ic-brand-navy);box-shadow:0 18px 38px -18px color-mix(in srgb,var(--ic-brand-navy) 45%,transparent)}
+.lp-steps li:hover{border-top-color:var(--ic-brand-green)}
+.lp-card:hover .lp-ico{background:var(--ic-brand-navy);color:#fff}
+.lp-steps li:hover span{background:var(--ic-brand-navy)}
+[data-theme="dark"] .lp{--lp-ink:var(--tge-color-text);background:var(--tge-color-bg)}
+[data-theme="dark"] .lp-alt{background:var(--tge-color-surface)}
+[data-theme="dark"] .lp-h2 em,[data-theme="dark"] .lp-precio b{color:var(--ic-brand-sky)}
+[data-theme="dark"] .lp-sub,[data-theme="dark"] .lp-card p,[data-theme="dark"] .lp-steps p{color:var(--tge-color-text-muted)}
+[data-theme="dark"] .lp-card,[data-theme="dark"] .lp-steps li{background:var(--tge-color-surface);border-color:var(--tge-color-border)}
+[data-theme="dark"] .lp-steps li{border-top-color:var(--ic-brand-sky)}
+[data-theme="dark"] .lp-card li{border-top-color:var(--tge-color-border)}
+[data-theme="dark"] .lp-card li::before{border-color:var(--ic-brand-green-light)}
+[data-theme="dark"] .lp-ico{background:var(--tge-color-primary-soft);color:var(--ic-brand-sky)}
+[data-theme="dark"] .lp-card:hover .lp-ico{background:var(--ic-brand-sky);color:var(--tge-color-bg)}
+[data-theme="dark"] .lp-steps li span{background:var(--ic-brand-navy)}
+[data-theme="dark"] .lp-card:hover{border-color:var(--ic-brand-sky);box-shadow:0 18px 38px -18px color-mix(in srgb,var(--ic-brand-sky) 40%,transparent)}
+
+/* Mapa de calor en modo oscuro: el azul claro de TGE es más brillante, así que se baja la intensidad
+   para que la cifra conserve 4.5:1 de contraste (al 55% quedaba en 4.28:1). */
+[data-theme="dark"] .ic-heat-cell:not(.is-solid){background:color-mix(in srgb,var(--color-accent-text) calc(var(--a) * .8),transparent)}
