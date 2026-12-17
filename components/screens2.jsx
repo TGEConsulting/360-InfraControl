@@ -1,6 +1,7 @@
 'use client';
 import React from 'react';
-import { Card, Kicker, Icon, Timeline, prioClass, statusClass } from './ui';
+import { Check, ChevronLeft, CircleX, RotateCcw, Send, TriangleExclamationPoint, Wrench } from 'lucide-react';
+import { Card, Kicker, Ico, Timeline, prioClass, StatusTag } from './ui';
 
 export const otOf = (r) => 'OT-2026-' + String(r.folio).slice(-6);
 // Sin la sección Órdenes de Trabajo el servidor no entrega el checklist.
@@ -23,7 +24,7 @@ export function buildTimeline(r) {
 }
 
 const Back = ({ onClick, children }) => (
-  <button className="btn btn-ghost ic-back" onClick={onClick}><Icon d="m15 18-6-6 6-6" sw={1.8} />{children}</button>
+  <button className="btn btn-ghost ic-back" onClick={onClick}><Ico i={ChevronLeft} />{children}</button>
 );
 const Field = ({ label, children, muted }) => (<div><Kicker>{label}</Kicker><div className={'ic-field-val' + (muted ? ' ic-mute' : '')}>{children}</div></div>);
 
@@ -40,14 +41,14 @@ export function Detalle({ r, go, actions, conOrden = true }) {
           <Card className="ic-gap12">
             <div className="ic-between-top">
               <div>
-                <div className="ic-row-wrap ic-row-10"><h3 className="ic-m0">{r.id}</h3><span className={prioClass(r.prio)}>Prioridad&nbsp;{r.prio}</span><span className={statusClass(st)}>{st}</span></div>
+                <div className="ic-row-wrap ic-row-10"><h3 className="ic-m0">{r.id}</h3><span className={prioClass(r.prio)}>Prioridad&nbsp;{r.prio}</span><StatusTag s={st} /></div>
                 <div className="ic-meta">Hallazgo {r.folio} · Registrado {r.fecha} por {r.reportadoPor}</div>
               </div>
-              {conOrden && <button className="btn btn-primary" onClick={() => go('orden')}>Ver Orden de Trabajo</button>}
+              {conOrden && <button className="btn btn-secondary" onClick={() => go('orden')}><Ico i={Wrench} />Ver Orden de Trabajo</button>}
             </div>
             {r.validacion.estado === 'Rechazada' && (
               <div role="alert" className="ic-alert-err">
-                <Icon d="M12 9v4M12 17h.01M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z" size={16} sw={1.7} />
+                <Ico i={TriangleExclamationPoint} />
                 <span><strong>Validación rechazada.</strong> {r.validacion.motivo} — OT regresada a "En ejecución".</span>
               </div>
             )}
@@ -65,10 +66,10 @@ export function Detalle({ r, go, actions, conOrden = true }) {
               {st === 'Abierto' && <button className="btn btn-primary" onClick={() => actions.setStatus(r.id, 'En proceso', 'Ejecución iniciada')}>Iniciar ejecución</button>}
               {st === 'En proceso' && <button className="btn btn-primary" onClick={() => actions.setStatus(r.id, 'Pendiente verificación', 'Enviado a validación de Inocuidad')}>Enviar a validación</button>}
               {st === 'Pendiente verificación' && (<>
-                <button className="btn btn-primary" onClick={() => actions.setStatus(r.id, 'Cerrado', 'Ticket cerrado con liberación de Inocuidad')}><Icon d="M20 6 9 17l-5-5" size={14} sw={1.9} />Aprobar y cerrar</button>
-                <button className="btn btn-secondary ic-btn-danger" onClick={() => actions.reject(r.id)}>Rechazar</button>
+                <button className="btn btn-primary" onClick={() => actions.setStatus(r.id, 'Cerrado', 'Ticket cerrado con liberación de Inocuidad')}><Ico i={Check} />Aprobar y cerrar</button>
+                <button className="btn btn-secondary ic-btn-danger" onClick={() => actions.reject(r.id)}><Ico i={CircleX} />Rechazar</button>
               </>)}
-              {st === 'Cerrado' && <button className="btn btn-secondary" onClick={() => actions.setStatus(r.id, 'Abierto', 'Ticket reabierto')}><Icon d="M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5" size={14} sw={1.7} />Reabrir</button>}
+              {st === 'Cerrado' && <button className="btn btn-secondary" onClick={() => actions.setStatus(r.id, 'Abierto', 'Ticket reabierto')}><Ico i={RotateCcw} />Reabrir</button>}
             </div>
             <div className="ic-sep is-11">
               <Kicker className="ic-kicker-7">Reclasificar prioridad</Kicker>
@@ -81,7 +82,7 @@ export function Detalle({ r, go, actions, conOrden = true }) {
           <Timeline items={buildTimeline(r)} />
           <div className="ic-comment">
             <input className="input ic-comment-input" aria-label="Comentario" value={comment} onChange={(e) => setComment(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && send()} placeholder="Escribe un comentario…" />
-            <button className="btn btn-primary ic-btn-send" onClick={send}>Enviar</button>
+            <button className="btn btn-secondary ic-btn-send" onClick={send}><Ico i={Send} />Enviar</button>
           </div>
         </Card>
       </div>
@@ -97,10 +98,10 @@ export function Orden({ r, go, actions }) {
       <Back onClick={() => go('detalle')}>Volver al Ticket</Back>
       <div className="ic-ot-head">
         <div>
-          <div className="ic-row-wrap ic-row-10"><h2 className="ic-m0">{otOf(r)}</h2><span className={statusClass(r.estatus)}>{r.estatus}</span></div>
+          <div className="ic-row-wrap ic-row-10"><h2 className="ic-m0">{otOf(r)}</h2><StatusTag s={r.estatus} /></div>
           <p className="ic-ot-sub">Derivada de {r.id} · {r.area} — {r.categoria}</p>
         </div>
-        {r.estatus === 'En proceso' && <button className="btn btn-primary" onClick={() => actions.setStatus(r.id, 'Pendiente verificación', 'Enviado a validación de Inocuidad')}><Icon d="M20 6 9 17l-5-5" sw={1.8} />Enviar a validación</button>}
+        {r.estatus === 'En proceso' && <button className="btn btn-primary" onClick={() => actions.setStatus(r.id, 'Pendiente verificación', 'Enviado a validación de Inocuidad')}><Ico i={Send} />Enviar a validación</button>}
       </div>
       <p className="ic-ot-hint">Marca los ítems del checklist para actualizar el avance en tiempo real. Horas-hombre y costo no se capturan en PR-MAN-21.</p>
       <div className="ic-grid ic-g4 ic-ot-kpis">
@@ -145,7 +146,13 @@ export function Nuevo({ go, onCreate }) {
   const set = (k) => (e) => setF((s) => ({ ...s, [k]: e.target.value }));
   const Sel = ({ k, label }) => (<div className="field"><label htmlFor={'f_' + k}>{label}</label><select id={'f_' + k} className="input" value={f[k]} onChange={set(k)}>{OPT[k].map((o) => <option key={o}>{o}</option>)}</select></div>);
   const Txt = ({ k, label }) => (<div className="field"><label htmlFor={'f_' + k}>{label}</label><input id={'f_' + k} className="input" value={f[k]} onChange={set(k)} /></div>);
-  const submit = async () => { setBusy(true); await onCreate({ ...f, proveedor: f.proveedor || f.ejecutor, obs: 'Alta manual desde InfraControl 360.' }); setBusy(false); };
+  const [errDesc, setErrDesc] = React.useState('');
+  const descRef = React.useRef(null);
+  const submit = async () => {
+    // Campo obligatorio: el error va debajo del campo y el foco regresa a él.
+    if (!f.desc.trim()) { setErrDesc('Escribe qué encontraste, dónde está y qué riesgo tiene.'); descRef.current?.focus(); return; }
+    setErrDesc(''); setBusy(true); await onCreate({ ...f, proveedor: f.proveedor || f.ejecutor, obs: 'Alta manual desde InfraControl 360.' }); setBusy(false);
+  };
   return (
     <section className="ic-screen ic-page ic-w-960">
       <Back onClick={() => go('plan')}>Cancelar</Back>
@@ -157,7 +164,8 @@ export function Nuevo({ go, onCreate }) {
           <Sel k="area" label="Área" /><Sel k="edificio" label="Edificio" /><Sel k="tipo" label="Categoría" />
           <Sel k="categoria" label="Elemento / Tipo" /><Sel k="norma" label="Norma aplicable" /><Sel k="ejecutor" label="Ejecutor / recurso" />
         </div>
-        <div className="field"><label htmlFor="f_desc">Hallazgo (descripción completa)</label><textarea id="f_desc" className="input" value={f.desc} onChange={set('desc')} placeholder="Describe el hallazgo, ubicación exacta y el riesgo de inocuidad asociado…" /></div>
+        <div className="field"><label htmlFor="f_desc">Hallazgo (descripción completa) <span className="ic-req" aria-hidden="true">*</span></label><textarea id="f_desc" ref={descRef} className="input" required aria-required="true" aria-invalid={!!errDesc} aria-describedby={errDesc ? 'f_desc_err' : undefined} value={f.desc} onChange={(e) => { set('desc')(e); if (errDesc && e.target.value.trim()) setErrDesc(''); }} placeholder="Describe el hallazgo, ubicación exacta y el riesgo de inocuidad asociado…" />
+          {errDesc && <p id="f_desc_err" className="ic-field-error"><Ico i={TriangleExclamationPoint} />{errDesc}</p>}</div>
         <div className="ic-grid ic-g3">
           <div className="field"><label>Prioridad</label>
             <div className="ic-prio-opts">{['Alta', 'Media', 'Baja'].map((p) => (
@@ -169,7 +177,7 @@ export function Nuevo({ go, onCreate }) {
         <div className="field"><label htmlFor="f_accion">Acción correctiva recomendada</label><textarea id="f_accion" className="input ic-ta-sm" value={f.accion} onChange={set('accion')} placeholder="Enumerar actividades / materiales / alcance necesarios para liberar y cerrar el hallazgo…" /></div>
         <div className="ic-form-foot">
           <button className="btn btn-secondary" onClick={() => go('plan')}>Cancelar</button>
-          <button className="btn btn-primary" disabled={busy} onClick={submit}><Icon d="M20 6 9 17l-5-5" sw={1.8} />Guardar y generar Ticket</button>
+          <button className="btn btn-primary" disabled={busy} onClick={submit}><Ico i={Check} />Guardar y generar Ticket</button>
         </div>
       </Card>
     </section>

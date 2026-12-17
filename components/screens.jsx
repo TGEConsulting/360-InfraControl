@@ -1,6 +1,8 @@
 'use client';
 import React from 'react';
-import { Card, Kicker, Icon, PageHead, BarRow, Timeline, prioClass, statusClass, clickable } from './ui';
+import { ChevronLeft, ChevronRight, FileSpreadsheet, Plus, SearchX } from 'lucide-react';
+import { Card, Kicker, Ico, PageHead, BarRow, prioClass, StatusTag, clickable } from './ui';
+import { EmptyState } from './estados';
 
 const hv = 'btn btn-secondary';
 const pct = (n, t) => (t ? Math.round((n / t) * 100) : 0);
@@ -125,14 +127,26 @@ export function Dashboard({ R, go }) {
 }
 
 // ───────── Plan
-export function Plan({ R, view, filter, setFilter, openTicket, go, openImport, canCreate = true, canImport = true }) {
+const POR_PAGINA = 25;
+// Vacío del Plan: sin hallazgos todavía, o ninguno con el filtro y la búsqueda actuales.
+function SinHallazgos({ total, canCreate, go, limpiar }) {
+  if (total) return <EmptyState icono={<SearchX size={40} strokeWidth={1.5} />} titulo="Ningún hallazgo coincide" descripcion="Prueba con otro filtro u otra búsqueda." accion={limpiar && <button className="btn btn-secondary" onClick={limpiar}>Quitar filtro y búsqueda</button>} />;
+  return <EmptyState titulo="Aún no hay hallazgos" descripcion="El Plan de Infraestructura reúne cada hallazgo con su ticket y su orden de trabajo." accion={canCreate && <button className="btn btn-primary" onClick={() => go('nuevo')}><Ico i={Plus} />Registrar el primer hallazgo</button>} />;
+}
+
+export function Plan({ R, view, filter, setFilter, openTicket, go, openImport, canCreate = true, canImport = true, limpiar }) {
   const opts = [['todos', 'Todos'], ['abiertos', 'Abiertos'], ['proceso', 'En proceso'], ['cerrados', 'Cerrados']];
+  const [pag, setPag] = React.useState(0);
+  const paginas = Math.max(1, Math.ceil(view.length / POR_PAGINA));
+  React.useEffect(() => { setPag(0); }, [filter, view.length]);
+  const p = Math.min(pag, paginas - 1);
+  const filas = view.slice(p * POR_PAGINA, (p + 1) * POR_PAGINA);
   return (
     <section className="ic-screen ic-page">
       <PageHead title="Plan de Infraestructura" sub="Fuente única de verdad — cada hallazgo genera Ticket y Orden de Trabajo automáticamente">
         <div className="ic-row">
-          {canImport && canCreate && <button className={hv} onClick={openImport}><Icon d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3" />Importar Excel</button>}
-          {canCreate && <button className="btn btn-primary" onClick={() => go('nuevo')}><Icon d="M12 5v14M5 12h14" sw={1.8} />Registrar Hallazgo</button>}
+          {canImport && canCreate && <button className={hv} onClick={openImport}><Ico i={FileSpreadsheet} />Importar Excel</button>}
+          {canCreate && <button className="btn btn-primary" onClick={() => go('nuevo')}><Ico i={Plus} />Registrar Hallazgo</button>}
         </div>
       </PageHead>
       <div className="ic-filters">
@@ -141,13 +155,13 @@ export function Plan({ R, view, filter, setFilter, openTicket, go, openImport, c
         </div>
         <span>{view.length} de {R.length} hallazgos</span>
       </div>
+      {!view.length ? <SinHallazgos total={R.length} canCreate={canCreate} go={go} limpiar={limpiar} /> : (
       <div className="blueprint ic-flush">
-        <i className="corner tl" /><i className="corner tr" /><i className="corner bl" /><i className="corner br" />
         <div className="ic-xscroll">
           <table className="table ic-tbl-plan">
-            <thead><tr>{['No. Ticket', 'Fecha', 'Área / Edificio', 'Elemento', 'Hallazgo', 'Prioridad', 'Ejecutor', 'Estatus', 'Fecha prog.', ''].map((h, i) => <th key={i} className={i === 4 ? 'ic-th-wide' : 'ic-nowrap'}>{h}</th>)}</tr></thead>
+            <thead><tr>{['No. Ticket', 'Fecha', 'Área / Edificio', 'Elemento', 'Hallazgo', 'Prioridad', 'Ejecutor', 'Estatus', 'Fecha prog.', ''].map((h, i) => <th key={i} scope="col" className={i === 4 ? 'ic-th-wide' : 'ic-nowrap'}>{h || <span className="ic-sr">Abrir</span>}</th>)}</tr></thead>
             <tbody>
-              {view.map((t) => (
+              {filas.map((t) => (
                 <tr key={t.id} {...clickable(() => openTicket(t.id))} aria-label={'Abrir ' + t.id} className="ic-row-link">
                   <td className="ic-id">{t.id}</td>
                   <td className="ic-nowrap ic-mute">{t.fecha}</td>
@@ -156,15 +170,25 @@ export function Plan({ R, view, filter, setFilter, openTicket, go, openImport, c
                   <td className="ic-td-desc"><div className="ic-clamp2">{t.desc}</div></td>
                   <td><span className={prioClass(t.prio)}>{t.prio}</span></td>
                   <td className="ic-td-sm">{t.ejecutor}</td>
-                  <td><span className={statusClass(t.estatus)}>{t.estatus}</span></td>
+                  <td><StatusTag s={t.estatus} /></td>
                   <td className="ic-nowrap ic-mute">{t.fechaProg}</td>
-                  <td className="ic-td-end"><Icon d="m9 18 6-6-6-6" sw={1.7} /></td>
+                  <td className="ic-td-end"><Ico i={ChevronRight} /></td>
                 </tr>
               ))}
             </tbody>
           </table>
         </div>
+        {paginas > 1 && (
+          <nav className="ic-pager" aria-label="Páginas del plan">
+            <span aria-live="polite">{p * POR_PAGINA + 1}–{Math.min((p + 1) * POR_PAGINA, view.length)} de {view.length}</span>
+            <div>
+              <button className="btn btn-secondary" disabled={p === 0} onClick={() => setPag(p - 1)}><Ico i={ChevronLeft} />Anterior</button>
+              <button className="btn btn-secondary" disabled={p >= paginas - 1} onClick={() => setPag(p + 1)}>Siguiente<Ico i={ChevronRight} /></button>
+            </div>
+          </nav>
+        )}
       </div>
+      )}
     </section>
   );
 }
@@ -248,6 +272,7 @@ export function Kanban({ R, openTicket, setStatus }) {
                 {cards.map((c) => (
                   <KCard key={c.id} c={c} drag={drag} board={board} setStatus={setStatus} openTicket={openTicket} />
                 ))}
+                {!cards.length && <div className="ic-kcol-empty">Sin hallazgos en este estatus</div>}
               </div>
             </div>
           );
@@ -258,14 +283,15 @@ export function Kanban({ R, openTicket, setStatus }) {
 }
 
 // ───────── Tickets
-export function Tickets({ view, openTicket }) {
+export function Tickets({ view, total, openTicket, limpiar }) {
   return (
     <section className="ic-screen ic-page">
       <PageHead title="Tickets" sub="Generados automáticamente desde el Plan de Infraestructura" />
+      {!view.length && <SinHallazgos total={total} canCreate={false} limpiar={limpiar} />}
       <div className="ic-grid ic-g-cards">
         {view.map((t) => (
           <Card key={t.id} className="ic-lift ic-ticket" {...clickable(() => openTicket(t.id))} aria-label={'Abrir ' + t.id}>
-            <div className="ic-between"><span className="ic-id">{t.id}</span><span className={statusClass(t.estatus)}>{t.estatus}</span></div>
+            <div className="ic-between"><span className="ic-id">{t.id}</span><StatusTag s={t.estatus} /></div>
             <div className="ic-ticket-desc ic-clamp2">{t.desc}</div>
             <div className="ic-row-wrap"><span className={prioClass(t.prio)}>{t.prio}</span><span className="tag tag-neutral">{t.categoria}</span><span className="tag tag-neutral">{t.ejecutor}</span></div>
             <div className="ic-foot"><span>{t.area} · {t.edificio}</span><span>{t.fecha}</span></div>

@@ -1,18 +1,19 @@
 import Logo from './Logo';
 import React from 'react';
-import { Icon } from './ui';
+import { ClipboardList, SquareKanban, Ticket, Wrench, ChartLine, Users } from 'lucide-react';
+import { Ico } from './ui';
 import { NetworkArt } from './BrandArt';
 import Reveal from './Reveal';
 import ThemeToggle from './ThemeToggle';
 import { SECCIONES, fmtPrecio } from '@/lib/plans';
 
 const MODULES = [
-  { icon: 'M9 4H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2h-3M8 11h8M8 15h6M9 2h6a1 1 0 0 1 1 1v2a1 1 0 0 1-1 1H9a1 1 0 0 1-1-1V3a1 1 0 0 1 1-1z', title: 'Plan de infraestructura', text: 'Fuente única de verdad del plan: cada hallazgo con área, edificio, norma, prioridad y fecha programada.', items: ['Registro y filtros por estatus', 'Búsqueda por área, equipo o norma', 'Importación masiva desde Excel'] },
-  { icon: 'M3 4h5v16H3zM10 4h5v10h-5zM17 4h4v13h-4z', title: 'Tablero Kanban', text: 'Mueve los hallazgos entre estatus arrastrando la tarjeta, con ratón o con el dedo.', items: ['Abierto → En proceso', 'Pendiente de verificación → Cerrado', 'Cambios guardados al instante'] },
-  { icon: 'M3 8a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v2a2 2 0 0 0 0 4v2a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-2a2 2 0 0 0 0-4zM13 6v12', title: 'Tickets automáticos', text: 'Cada hallazgo genera su ticket con folio consecutivo del sistema, sin capturas duplicadas.', items: ['Folio INF y HAL consecutivos', 'Prioridad Alta, Media o Baja', 'Historial y comentarios'] },
-  { icon: 'M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18v3h3l6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2-2z', title: 'Órdenes de trabajo', text: 'La orden nace con el ticket e incluye un checklist de ejecución que actualiza el avance.', items: ['Checklist de 7 puntos', 'Horas y costo estimado', 'Validación de Inocuidad'] },
-  { icon: 'M3 3v18h18M7 15l4-4 3 3 5-6', title: 'Indicadores', text: 'Cumplimiento del plan, hallazgos por área y elementos afectados, calculados en vivo.', items: ['Meta mensual de cumplimiento', 'Mapa de calor por área y prioridad', 'Elementos más frecuentes'] },
-  { icon: 'M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8', title: 'Contratistas', text: 'Seguimiento de ejecutores internos y externos: asignados, en proceso y cerrados.', items: ['Cumplimiento por ejecutor', 'Hallazgos por proveedor', 'Carga de trabajo visible'] },
+  { icon: ClipboardList, title: 'Plan de infraestructura', text: 'Fuente única de verdad del plan: cada hallazgo con área, edificio, norma, prioridad y fecha programada.', items: ['Registro y filtros por estatus', 'Búsqueda por área, equipo o norma', 'Importación masiva desde Excel'] },
+  { icon: SquareKanban, title: 'Tablero Kanban', text: 'Mueve los hallazgos entre estatus arrastrando la tarjeta, con ratón o con el dedo.', items: ['Abierto → En proceso', 'Pendiente de verificación → Cerrado', 'Cambios guardados al instante'] },
+  { icon: Ticket, title: 'Tickets automáticos', text: 'Cada hallazgo genera su ticket con folio consecutivo del sistema, sin capturas duplicadas.', items: ['Folio INF y HAL consecutivos', 'Prioridad Alta, Media o Baja', 'Historial y comentarios'] },
+  { icon: Wrench, title: 'Órdenes de trabajo', text: 'La orden nace con el ticket e incluye un checklist de ejecución que actualiza el avance.', items: ['Checklist de 7 puntos', 'Horas y costo estimado', 'Validación de Inocuidad'] },
+  { icon: ChartLine, title: 'Indicadores', text: 'Cumplimiento del plan, hallazgos por área y elementos afectados, calculados en vivo.', items: ['Meta mensual de cumplimiento', 'Mapa de calor por área y prioridad', 'Elementos más frecuentes'] },
+  { icon: Users, title: 'Contratistas', text: 'Seguimiento de ejecutores internos y externos: asignados, en proceso y cerrados.', items: ['Cumplimiento por ejecutor', 'Hallazgos por proveedor', 'Carga de trabajo visible'] },
 ];
 
 const STEPS = [
@@ -91,7 +92,7 @@ export default function Landing({ planes = [] }) {
           <div className="lp-cards">
             {MODULES.map((m) => (
               <article key={m.title} className="lp-card">
-                <span className="lp-ico"><Icon d={m.icon} size={22} sw={1.7} /></span>
+                <span className="lp-ico"><Ico i={m.icon} size={24} /></span>
                 <h3>{m.title}</h3>
                 <p>{m.text}</p>
                 <ul>{m.items.map((i) => <li key={i}>{i}</li>)}</ul>

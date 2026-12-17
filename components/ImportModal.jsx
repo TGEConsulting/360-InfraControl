@@ -1,6 +1,7 @@
 'use client';
 import React from 'react';
-import { Kicker, Icon, Corners, prioClass, useFocusTrap } from './ui';
+import { ArrowRight, Check, FileText, Upload, X } from 'lucide-react';
+import { Kicker, Ico, Corners, prioClass, useFocusTrap } from './ui';
 
 const IMPORT_MAP = [
   ['Fecha Reporte', 'Fecha'], ['Origen', 'Origen'], ['Reportado por', 'Reportado por'], ['Área', 'Área'], ['Edificio', 'Edificio'], ['Categoría', 'Categoría / Tipo'],
@@ -61,7 +62,7 @@ export function ImportModal({ nextNum, onClose, onImport, flash }) {
       <div ref={box} tabIndex={-1} className="elev-lg ic-imp" role="dialog" aria-modal="true" aria-labelledby="ic-imp-title">
         <div className="ic-imp-head">
           <div><h3 id="ic-imp-title" className="ic-m0">Importar hallazgos desde Excel</h3><div className="ic-sm">Formato de importación · el sistema asigna folio consecutivo automáticamente</div></div>
-          <button className="btn btn-secondary btn-icon" aria-label="Cerrar" onClick={onClose}><Icon d="M18 6 6 18M6 6l12 12" size={16} sw={1.7} /></button>
+          <button className="btn btn-secondary btn-icon" aria-label="Cerrar" onClick={onClose}><Ico i={X} size={20} /></button>
         </div>
         <div className="ic-scroll ic-imp-body">
           <input ref={input} type="file" accept=".xlsx,.xls,.csv" className="ic-hidden" tabIndex={-1} onChange={onFile} />
@@ -70,7 +71,7 @@ export function ImportModal({ nextNum, onClose, onImport, flash }) {
               <button className="blueprint ic-hover ic-drop" onClick={() => input.current.click()}>
                 <Corners />
                 <div className="ic-drop-inner">
-                  <Icon d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3" size={38} sw={1.3} className="ic-drop-icon" />
+                  <Upload size={40} strokeWidth={1.5} aria-hidden="true" className="ic-drop-icon" />
                   <div className="ic-drop-title">Haz clic para seleccionar tu archivo .xlsx</div>
                   <div className="ic-drop-sub">Se leerá y mapeará contra las columnas del formato F02</div>
                 </div>
@@ -85,7 +86,7 @@ export function ImportModal({ nextNum, onClose, onImport, flash }) {
             <div>
               <div className="blueprint ic-file">
                 <Corners />
-                <Icon d="M14 3v4a1 1 0 0 0 1 1h4M17 21H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h7l5 5v11a2 2 0 0 1-2 2z" size={20} className="ic-accent" />
+                <Ico i={FileText} size={20} className="ic-accent ic-flex-none" />
                 <div className="ic-file-text"><strong>{fileName}</strong> — se detectaron <strong>{rows.length}</strong> filas válidas. El sistema asignará folio consecutivo a partir de <strong className="ic-accent">HAL-2026-{pad(nextNum + 1)}</strong>.</div>
               </div>
               <div className="ic-mt16">
@@ -95,7 +96,7 @@ export function ImportModal({ nextNum, onClose, onImport, flash }) {
                     <div key={m.excel} className="ic-map-row">
                       <span className={'ic-map-dot' + (m.ok ? '' : ' is-off')} />
                       <span className="ic-map-from">{m.excel}</span>
-                      <Icon d="M5 12h14M13 6l6 6-6 6" size={12} sw={1.7} className="ic-map-arrow" />
+                      <Ico i={ArrowRight} className="ic-map-arrow" />
                       <span className={'ic-map-to' + (m.ok ? '' : ' is-off')}>{m.sistema}</span>
                     </div>
                   ))}
@@ -136,7 +137,7 @@ export function ImportModal({ nextNum, onClose, onImport, flash }) {
           <span className="ic-sm">Cada fila importada crea Ticket y OT automáticamente (§Automatización)</span>
           <div>
             <button className="btn btn-secondary" onClick={onClose}>Cancelar</button>
-            {rows && <button className="btn btn-primary" disabled={busy} onClick={doImport}><Icon d="M20 6 9 17l-5-5" sw={1.8} />Importar {rows.length} hallazgos</button>}
+            {rows && <button className="btn btn-primary" disabled={busy} onClick={doImport}><Ico i={Check} />Importar {rows.length} hallazgos</button>}
           </div>
         </div>
       </div>

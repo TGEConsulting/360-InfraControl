@@ -47,7 +47,7 @@ export function NetworkArt({ seed = 7, n = 30, style }) {
         {lines.map((l, i) => <path key={'l' + i} d={l.d} stroke={`url(#${id}${l.red ? 'r' : 'c'})`} strokeWidth="0.8" opacity="0.7" />)}
       </g>
       {pts.map((p, i) => (
-        <g key={'p' + i} className="ic-node" style={{ animationDelay: `${(i % 7) * 0.6}s` }}>
+        <g key={'p' + i} className="ic-node" style={{ '--delay': `${(i % 7) * 0.6}s` }}>
           <circle cx={p.x.toFixed(1)} cy={p.y.toFixed(1)} r="6" fill={p.red ? BRAND.red : BRAND.cyan} opacity="0.2" filter={`url(#${id}g)`} />
           <circle cx={p.x.toFixed(1)} cy={p.y.toFixed(1)} r={i % 5 === 0 ? 2.2 : 1.5} fill={i % 9 === 0 ? BRAND.amber : p.red ? BRAND.red : BRAND.cyan} />
         </g>
@@ -62,12 +62,12 @@ export function NetworkArt({ seed = 7, n = 30, style }) {
 // Banda de marca: fondo navy con malla curva, texto claro (tema oscuro local para sus controles).
 export function Hero({ title, sub, children, big }) {
   return (
-    <div className="ic-hero" data-theme="dark" style={{ minHeight: big ? 150 : 108 }}>
+    <div className={'ic-hero' + (big ? ' is-big' : '')} data-theme="dark">
       <NetworkArt seed={big ? 11 : 7} />
       <div className="ic-hero-body">
-        <div style={{ minWidth: 0 }}>
-          <h2 style={{ margin: 0, color: '#fff' }}>{title}</h2>
-          {sub && <p style={{ margin: '4px 0 0', fontSize: 13, color: 'rgba(255,255,255,.78)' }}>{sub}</p>}
+        <div className="ic-hero-text">
+          <h2 className="ic-hero-title">{title}</h2>
+          {sub && <p className="ic-hero-sub">{sub}</p>}
         </div>
         {children}
       </div>

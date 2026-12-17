@@ -1,7 +1,7 @@
 /* ───── Marca TGE en InfraControl 360 ─────
-   Conecta las variables propias de la app (sistema "Industry" y globals.css)
-   con las variables de TGE UI (app/tge-ui/tokens.css). Se carga al final para
-   que mande sobre los colores anteriores (gris azulado y cian).
+   Las variables de la app ya salen de TGE UI (ver app/industry.css). Este archivo,
+   cargado al final, aplica la marca donde hacía falta algo más que una variable:
+   botón principal, banda de título, inicio de sesión y página de venta.
    Regla del manual TGE: azul #003A71 para acción, verde solo de marca,
    colores de estado solo para estado. */
 
@@ -17,35 +17,8 @@
   --ic-brand-green-btn:#087A37;
 }
 
-/* Variables de la app → variables TGE (mismo bloque en claro y oscuro: los
-   valores de TGE ya cambian solos con data-theme). */
-:root,[data-theme="dark"]{
-  --color-bg:var(--tge-color-bg);
-  --color-surface:var(--tge-color-surface);
-  --color-text:var(--tge-color-text);
-  --color-divider:var(--tge-color-border);
-  --color-accent:var(--tge-color-primary);
-  --color-accent-text:var(--tge-color-primary);
-  --color-accent-100:var(--tge-color-primary-soft);
-  --color-accent-200:var(--tge-color-primary-soft);
-  --color-accent-600:var(--tge-color-primary-hover);
-  --color-accent-700:var(--ic-brand-navy);
-  --color-accent-800:var(--tge-color-primary-hover);
-  --color-accent-2:var(--tge-color-primary);
-  --color-accent-2-100:var(--tge-color-primary-soft);
-  --color-accent-2-800:var(--tge-color-primary-hover);
-  --color-neutral-100:color-mix(in srgb,var(--tge-color-text) 6%,var(--tge-color-surface));
-  --color-neutral-200:color-mix(in srgb,var(--tge-color-text) 10%,var(--tge-color-surface));
-  --color-neutral-500:var(--tge-color-text-subtle);
-  --color-neutral-800:var(--tge-color-text-muted);
-  --color-neutral-900:var(--tge-color-text);
-  --ok:var(--tge-color-success);--ok-bg:var(--tge-color-success-soft);
-  --warn:var(--tge-color-warning);--warn-bg:var(--tge-color-warning-soft);
-  --err:var(--tge-color-danger);--err-bg:var(--tge-color-danger-soft);
-  --ic-sidebar:var(--tge-color-surface);
-  --ic-muted:var(--tge-color-text-muted);
-  --shadow-sm:var(--tge-shadow-sm);--shadow-md:var(--tge-shadow-md);--shadow-lg:var(--tge-shadow-lg);
-}
+/* Letra Inter servida por next/font (app/layout.jsx) */
+:root{--tge-font-sans:var(--font-inter),"Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 
 /* Botón principal: azul TGE con su texto (blanco en claro, oscuro en modo oscuro). */
 .btn-primary,.seg-opt:has(input:checked){background:var(--tge-color-primary);border-color:var(--tge-color-primary);color:var(--tge-color-on-primary)}

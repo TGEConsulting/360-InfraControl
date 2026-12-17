@@ -1,5 +1,6 @@
 'use client';
 import React from 'react';
+import { CircleExclamationPoint, CircleCheck, Clock, Info } from 'lucide-react';
 import { Hero } from './BrandArt';
 
 export const mix = (pct) => `color-mix(in srgb,var(--color-text) ${pct >= 70 ? 82 : pct}%,transparent)`;
@@ -12,9 +13,8 @@ export const Card = ({ children, style, className = '', ...rest }) => (
 
 export const Kicker = ({ children, style, className = '' }) => <div className={`card-kicker ${className}`} style={style}>{children}</div>;
 
-export const Icon = ({ d, size = 15, sw = 1.6, style, className }) => (
-  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={sw} style={style} className={className} aria-hidden="true"><path d={d} /></svg>
-);
+// Iconos: solo Lucide, trazo de 1.5 px, en 16, 20 o 24 px (manual TGE, sección 5).
+export const Ico = ({ i: C, size = 16, className }) => <C size={size} strokeWidth={1.5} aria-hidden="true" className={className} />;
 
 export const PageHead = ({ title, sub, children }) => (
   <div className="ic-pagehead"><Hero title={title} sub={sub}>{children}</Hero></div>
@@ -52,6 +52,13 @@ export const Timeline = ({ items }) => (
 // Clases de etiqueta para prioridad y estatus (el estilo vive en screens.css).
 export const prioClass = (p) => 'tag ' + (p === 'Alta' ? 'ic-tag-err' : p === 'Baja' ? 'ic-tag-ok' : 'ic-tag-warn');
 export const statusClass = (s) => 'tag ' + (s === 'Cerrado' ? 'ic-st-cerrado' : s === 'En proceso' ? 'ic-st-proceso' : s === 'Pendiente verificación' ? 'ic-st-pendiente' : 'ic-st-abierto');
+
+// Insignia de estatus como StatusBadge de TGE UI: color + icono + texto, nunca solo color.
+const ICONO_ESTATUS = { Cerrado: CircleCheck, 'En proceso': CircleExclamationPoint, 'Pendiente verificación': Clock };
+export const StatusTag = ({ s, children }) => {
+  const C = ICONO_ESTATUS[s] || Info;
+  return <span className={statusClass(s) + ' ic-tag-ico'}><C size={14} strokeWidth={1.5} aria-hidden="true" />{children || s}</span>;
+};
 
 // Hace accionable con teclado (Enter / Espacio) un elemento no-botón.
 export const clickable = (fn) => ({
