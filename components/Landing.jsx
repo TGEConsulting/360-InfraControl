@@ -1,7 +1,6 @@
 import Logo from './Logo';
 import React from 'react';
 import { ClipboardList, SquareKanban, Ticket, Wrench, ChartLine, Users } from 'lucide-react';
-import { Ico } from './ui';
 import { NetworkArt } from './BrandArt';
 import Reveal from './Reveal';
 import ThemeToggle from './ThemeToggle';
@@ -92,7 +91,7 @@ export default function Landing({ planes = [] }) {
           <div className="lp-cards">
             {MODULES.map((m) => (
               <article key={m.title} className="lp-card">
-                <span className="lp-ico"><Ico i={m.icon} size={24} /></span>
+                <span className="lp-ico"><m.icon size={24} strokeWidth={1.5} aria-hidden="true" /></span>
                 <h3>{m.title}</h3>
                 <p>{m.text}</p>
                 <ul>{m.items.map((i) => <li key={i}>{i}</li>)}</ul>
