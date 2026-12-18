@@ -38,7 +38,7 @@ export default function Login() {
         </label>
         {err && <div role="alert" style={{ fontSize: 13, color: 'var(--err)' }}>{err}</div>}
         <button className="btn btn-primary" type="submit" disabled={busy || !email || !pw}>{busy ? 'Verificando…' : 'Entrar'}</button>
-        <div style={{ fontSize: 12, color: 'color-mix(in srgb,var(--color-text) 72%,transparent)' }}>¿Sin cuenta? Pide a tu administrador un enlace de invitación.</div>
+        <div style={{ fontSize: 12, color: 'color-mix(in srgb,var(--color-text) 72%,transparent)' }}>¿Sin cuenta? <a href="/prueba">Prueba gratis</a> o pide a tu administrador un enlace de invitación.</div>
       </form>
     </main>
   );

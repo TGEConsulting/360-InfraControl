@@ -4,6 +4,7 @@ import Logo from '@/components/Logo';
 import ThemeToggle from '@/components/ThemeToggle';
 import { Card, Kicker, PageHead, Dialog, mix } from '@/components/ui';
 import { InviteForm } from '@/components/Team';
+import { AdminPruebas } from '@/components/AdminPruebas';
 import { SECCIONES, ROLES, fmtPrecio } from '@/lib/plans';
 
 async function call(path, opts) {
@@ -145,7 +146,7 @@ export default function Admin() {
         <button className="btn btn-secondary" onClick={logout}>Salir</button>
       </header>
       <main className="ic-main" style={{ padding: '24px clamp(14px,3vw,28px) 60px', maxWidth: 1180, margin: '0 auto' }}>
-        <PageHead title="Administración de empresas" sub="Paquetes y precios, altas, secciones habilitadas y accesos" />
+        <PageHead title="Administración de empresas" sub="Paquetes y precios, altas, pruebas gratis, secciones habilitadas y accesos" />
         {!d ? <div style={{ color: mix(72) }}>Cargando…</div> : (<>
           <Card style={{ padding: 18, marginBottom: 16 }}>
             <Kicker>Paquetes y precios</Kicker>
@@ -165,6 +166,7 @@ export default function Admin() {
               <input readOnly className="input" aria-label="Enlace de invitación" value={link} onFocus={(e) => e.target.select()} style={{ width: '100%', fontSize: 12.5 }} />
             </div>}
           </Card>
+          <AdminPruebas flash={flash} />
           <Card style={{ padding: 18, overflowX: 'auto' }}>
             <Kicker>Empresas ({d.empresas.length})</Kicker>
             <table style={{ width: '100%', borderCollapse: 'collapse', marginTop: 8 }}>
@@ -173,7 +175,7 @@ export default function Admin() {
                 <tr>
                   <td style={td}><b>{e.nombre}</b></td>
                   <td style={td}>{e.secciones.length} de {Object.keys(SECCIONES).length}<div style={{ fontSize: 12, color: mix(72) }}>Base: {d.planes.find((p) => p.id === e.plan_id)?.nombre}</div></td>
-                  <td style={td}>{e.suscripcion_estado ? (COBRO[e.suscripcion_estado] || e.suscripcion_estado) : 'Sin suscripción'}{e.suscripcion_intervalo && <div style={{ fontSize: 12, color: mix(72) }}>{e.suscripcion_intervalo}{e.suscripcion_cancela_al_vencer ? ' · cancela al vencer' : ''}</div>}</td>
+                  <td style={td}>{e.suscripcion_estado ? (COBRO[e.suscripcion_estado] || e.suscripcion_estado) : e.prueba_vence ? `Prueba gratis ${new Date(e.prueba_vence) > new Date() ? 'hasta' : 'vencida el'} ${new Date(e.prueba_vence).toLocaleDateString('es-MX')}` : 'Sin suscripción'}{e.suscripcion_intervalo && <div style={{ fontSize: 12, color: mix(72) }}>{e.suscripcion_intervalo}{e.suscripcion_cancela_al_vencer ? ' · cancela al vencer' : ''}</div>}</td>
                   <td style={td}>{e.usuarios}</td><td style={td}>{e.hallazgos}</td>
                   <td style={td}>{e.activa ? 'Activa' : 'Suspendida'}</td>
                   <td style={{ ...td, whiteSpace: 'nowrap' }}>
