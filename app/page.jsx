@@ -1,6 +1,7 @@
 import Landing from '@/components/Landing';
 import sql from '@/lib/db';
 import { planDeFila } from '@/lib/plans';
+import { disponibilidad } from '@/lib/prueba';
 
 export const metadata = {
   title: 'InfraControl 360 — Tu infraestructura, bajo control',
@@ -18,6 +19,12 @@ async function cargarPlanes() {
   }
 }
 
+// Los botones de prueba gratis solo aparecen si la alta propia está abierta y el envío de correo configurado.
+async function cargarPrueba() {
+  try { const d = await disponibilidad(); return d.disponible ? { dias: d.dias } : null; } catch { return null; }
+}
+
 export default async function Home() {
-  return <Landing planes={await cargarPlanes()} />;
+  const [planes, prueba] = await Promise.all([cargarPlanes(), cargarPrueba()]);
+  return <Landing planes={planes} prueba={prueba} />;
 }

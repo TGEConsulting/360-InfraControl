@@ -7,6 +7,7 @@ import { Detalle, Orden, Nuevo, otOf } from './screens2';
 import { ImportModal } from './ImportModal';
 import { Team } from './Team';
 import { Suscripcion } from './Suscripcion';
+import { BannerPrueba, PruebaVencida } from './Prueba';
 import { useTheme } from './ThemeToggle';
 import { ROLES, SECCIONES, REGLAS } from '@/lib/plans';
 
@@ -81,6 +82,8 @@ export default function App() {
     api('/api/me').then((m) => {
       if (m.viaSuper && !m.empresa) { window.location.href = '/admin'; return; }
       setMe(m);
+      // Prueba gratis vencida: el servidor bloquea los datos, solo queda Suscripción.
+      if (m.empresa.prueba?.vencida && !m.viaSuper) return setR([]);
       // Sin ninguna sección de hallazgos contratada no se piden datos (el servidor respondería 403).
       return REGLAS.verHallazgos(m.empresa.secciones) ? api('/api/hallazgos').then(setR) : setR([]);
     }).catch((e) => setError(e.message));
@@ -88,6 +91,9 @@ export default function App() {
 
   if (error) return <div style={{ padding: 40 }}>No se pudo cargar la base de datos: {error}</div>;
   if (!R || !me) return <div style={{ padding: 40, color: mix(72) }}>Cargando InfraControl 360…</div>;
+
+  const logout = async () => { try { await fetch('/api/login', { method: 'DELETE' }); } finally { window.location.href = '/'; } };
+  if (me.empresa.prueba?.vencida && !me.viaSuper) return <PruebaVencida me={me} flash={flash} logout={logout} />;
 
   const has = (k) => me.empresa.secciones.includes(k);
   const go = (r) => { setRoute(r); setNavOpen(false); };
@@ -129,7 +135,6 @@ export default function App() {
     catch (e) { flash('No se pudo importar: ' + e.message); }
   };
   const exitEmpresa = async () => { try { await fetch('/api/admin/entrar', { method: 'DELETE' }); } finally { window.location.href = '/admin'; } };
-  const logout = async () => { try { await fetch('/api/login', { method: 'DELETE' }); } finally { window.location.href = '/'; } };
 
   const q = query.toLowerCase();
   const view = R.filter((t) => {
@@ -183,6 +188,7 @@ export default function App() {
             <button className="btn btn-secondary" style={{ color: '#fff', borderColor: 'rgba(255,255,255,.6)', padding: '3px 12px' }} onClick={exitEmpresa}>Volver al panel</button>
           </div>
         )}
+        <BannerPrueba prueba={me.empresa.prueba} admin={me.perms.usuarios} go={go} />
         <header className="ic-head" style={{ position: 'sticky', top: 0, zIndex: 20, background: 'color-mix(in srgb,var(--color-bg) 90%,transparent)', backdropFilter: 'blur(8px)', borderBottom: '1px solid var(--color-divider)', display: 'flex', alignItems: 'center', gap: 16, padding: '11px 24px' }}>
           <button className="btn btn-secondary btn-icon ic-menu-btn" aria-label="Abrir menú" onClick={() => setNavOpen(true)}><Icon d="M4 6h16M4 12h16M4 18h16" size={18} /></button>
           <div className="ic-crumb" style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 13, color: mix(72) }}>

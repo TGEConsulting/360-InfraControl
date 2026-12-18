@@ -9,7 +9,7 @@ const VIGENTES = ['active', 'trialing', 'past_due', 'incomplete'];
 
 // POST { plan_id, intervalo: "mensual" | "anual" } → { url } de Stripe Checkout. Solo administradores de la empresa.
 export async function POST(req) {
-  const { s, res } = await requireEmpresa((x) => x.perms.usuarios);
+  const { s, res } = await requireEmpresa((x) => x.perms.usuarios, null, { aunVencida: true });
   if (res) return res;
   const b = await req.json().catch(() => ({}));
   if (!INTERVALOS[b.intervalo]) return NextResponse.json({ error: 'Elige pago mensual o anual' }, { status: 400 });

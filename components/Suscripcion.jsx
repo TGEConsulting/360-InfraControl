@@ -37,7 +37,10 @@ export function Suscripcion({ flash }) {
         {sub ? (<div style={{ fontSize: 14 }}>
           <b>{ESTADOS[sub.estado] || sub.estado}</b> · paquete {d.planes.find((p) => p.id === d.plan_id)?.nombre} · pago {sub.intervalo || '—'}
           {sub.vence && <> · {sub.cancela_al_vencer ? 'termina el' : 'se renueva el'} {fecha(sub.vence)}</>}
-        </div>) : <div style={{ fontSize: 14, color: mix(72) }}>Sin suscripción de pago. Paquete actual: {d.planes.find((p) => p.id === d.plan_id)?.nombre}.</div>}
+        </div>) : d.prueba && !d.prueba.pagando ? <div style={{ fontSize: 14 }}>
+          <b>{d.prueba.vencida ? 'Prueba gratis terminada' : 'En prueba gratis'}</b> · paquete {d.planes.find((p) => p.id === d.plan_id)?.nombre} · {d.prueba.vencida ? 'terminó' : 'termina'} el {fecha(d.prueba.vence)}.
+          {!d.prueba.vencida && <> Si pagas antes, la prueba termina en ese momento y empieza tu suscripción.</>}
+        </div> : <div style={{ fontSize: 14, color: mix(72) }}>Sin suscripción de pago. Paquete actual: {d.planes.find((p) => p.id === d.plan_id)?.nombre}.</div>}
         {d.puede_administrar && <div><button className="btn btn-secondary" disabled={!!busy || !d.configurado} onClick={() => ir('/api/suscripcion/portal', null, 'portal')}>{busy === 'portal' ? 'Abriendo…' : 'Administrar suscripción'}</button>
           <span style={{ fontSize: 12, color: mix(72), marginLeft: 10 }}>Tarjeta, facturas y cancelación, en Stripe.</span></div>}
         {!d.configurado && <div style={{ fontSize: 13, color: mix(72) }}>El pago en línea aún no está disponible. Para contratar, comunícate con TGE Consulting.</div>}
