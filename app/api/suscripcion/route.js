@@ -7,7 +7,7 @@ export const dynamic = 'force-dynamic';
 
 // Estado de la suscripción de la empresa y paquetes disponibles. Solo administradores.
 export async function GET() {
-  const { s, res } = await requireEmpresa((x) => x.perms.usuarios);
+  const { s, res } = await requireEmpresa((x) => x.perms.usuarios, null, { permitirSuspendida: true });
   if (res) return res;
   const [e] = await sql`SELECT * FROM empresas WHERE id = ${s.empresa.id}`;
   const planes = (await sql`SELECT * FROM planes ORDER BY orden`).map(planDeFila);

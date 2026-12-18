@@ -2,14 +2,14 @@ import { NextResponse } from 'next/server';
 import sql from '@/lib/db';
 import { requireEmpresa } from '@/lib/session';
 import { planDeFila } from '@/lib/plans';
-import { getStripe, precioStripe, INTEGRACION, INTERVALOS } from '@/lib/stripe';
+import { getStripe, precioStripe, ivaStripe, INTEGRACION, INTERVALOS } from '@/lib/stripe';
 export const dynamic = 'force-dynamic';
 
 const VIGENTES = ['active', 'trialing', 'past_due', 'incomplete'];
 
 // POST { plan_id, intervalo: "mensual" | "anual" } → { url } de Stripe Checkout. Solo administradores de la empresa.
 export async function POST(req) {
-  const { s, res } = await requireEmpresa((x) => x.perms.usuarios);
+  const { s, res } = await requireEmpresa((x) => x.perms.usuarios, null, { permitirSuspendida: true });
   if (res) return res;
   const b = await req.json().catch(() => ({}));
   if (!INTERVALOS[b.intervalo]) return NextResponse.json({ error: 'Elige pago mensual o anual' }, { status: 400 });
@@ -21,6 +21,7 @@ export async function POST(req) {
     let [e] = await sql`SELECT id, nombre, stripe_customer_id, suscripcion_estado FROM empresas WHERE id = ${s.empresa.id}`;
     if (VIGENTES.includes(e.suscripcion_estado)) return NextResponse.json({ error: 'La empresa ya tiene una suscripción. Usa "Administrar suscripción" para cambiarla.' }, { status: 409 });
     const price = await precioStripe(plan, b.intervalo);
+    const iva = await ivaStripe();
     let customer = e.stripe_customer_id;
     if (!customer) {
       const c = await stripe.customers.create({ name: e.nombre, email: s.user.email, metadata: { empresa_id: e.id } }, { idempotencyKey: `ic360-cliente-${e.id}` });
@@ -32,7 +33,7 @@ export async function POST(req) {
       mode: 'subscription',
       customer,
       client_reference_id: e.id,
-      line_items: [{ price, quantity: 1 }],
+      line_items: [{ price, quantity: 1, tax_rates: [iva] }],
       success_url: `${origin}/app?suscripcion=ok`,
       cancel_url: `${origin}/app?suscripcion=cancelada`,
       integration_identifier: INTEGRACION,

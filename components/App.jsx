@@ -82,7 +82,7 @@ export default function App() {
       if (m.viaSuper && !m.empresa) { window.location.href = '/admin'; return; }
       setMe(m);
       // Sin ninguna sección de hallazgos contratada no se piden datos (el servidor respondería 403).
-      return REGLAS.verHallazgos(m.empresa.secciones) ? api('/api/hallazgos').then(setR) : setR([]);
+      return !m.empresa.suspendida && REGLAS.verHallazgos(m.empresa.secciones) ? api('/api/hallazgos').then(setR) : setR([]);
     }).catch((e) => setError(e.message));
   }, []);
 
@@ -130,6 +130,23 @@ export default function App() {
   };
   const exitEmpresa = async () => { try { await fetch('/api/admin/entrar', { method: 'DELETE' }); } finally { window.location.href = '/admin'; } };
   const logout = async () => { try { await fetch('/api/login', { method: 'DELETE' }); } finally { window.location.href = '/'; } };
+  // Suscripción vencida (cancelada o sin pagar): sin acceso a los datos hasta renovar; el administrador ve la pantalla de pago.
+  if (me.empresa.suspendida) {
+    return (
+      <div style={{ minHeight: '100vh', background: 'var(--color-bg)', color: 'var(--color-text)', fontFamily: 'var(--font-body)' }}>
+        <header style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '12px clamp(14px,3vw,28px)', borderBottom: '1px solid var(--color-divider)' }}>
+          <LogoMark size={34} /><b style={{ fontFamily: 'var(--font-heading)' }}>{me.empresa.nombre}</b><div style={{ flex: 1 }} />
+          <button className="btn btn-secondary" onClick={logout}>Salir</button>
+        </header>
+        <div role="alert" style={{ margin: 'clamp(14px,3vw,28px)', padding: 16, border: '1px solid var(--err)', background: 'var(--err-bg)', color: 'var(--err)', fontSize: 14 }}>
+          La suscripción de {me.empresa.nombre} no está vigente. Tus datos se conservan; se restablece el acceso en cuanto se renueve el pago.
+          {!me.perms.usuarios && ' Pide a un administrador de tu empresa que la renueve.'}
+        </div>
+        {me.perms.usuarios && <Suscripcion flash={flash} />}
+        {toast && <div role="status" style={{ position: 'fixed', bottom: 24, right: 24, left: 24, maxWidth: 380, zIndex: 60, background: 'var(--color-accent-700)', color: '#fff', padding: '12px 18px', fontSize: 13.5 }}>{toast}</div>}
+      </div>
+    );
+  }
 
   const q = query.toLowerCase();
   const view = R.filter((t) => {
