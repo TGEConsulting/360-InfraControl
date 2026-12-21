@@ -48,7 +48,7 @@ function Paquetes({ planes }) {
   );
 }
 
-export default function Landing({ planes = [] }) {
+export default function Landing({ planes = [], prueba = null }) {
   return (
     <div className="lp">
       <Reveal />
@@ -72,8 +72,13 @@ export default function Landing({ planes = [] }) {
           <h1>Tu infraestructura, bajo control.</h1>
           <p className="lp-lead">Hallazgos, tickets, órdenes de trabajo e indicadores del plan de infraestructura en una sola plataforma, con datos en vivo.</p>
           <div className="lp-cta">
-            <a className="lp-btn lp-btn-amber" href="/login">Acceder a la plataforma</a>
-            <a className="lp-btn lp-btn-white" href="#modulos">Ver módulos</a>
+            {prueba ? (<>
+              <a className="lp-btn lp-btn-amber" href="/prueba">Prueba gratis {prueba.dias} días</a>
+              <a className="lp-btn lp-btn-white" href="/login">Acceder a la plataforma</a>
+            </>) : (<>
+              <a className="lp-btn lp-btn-amber" href="/login">Acceder a la plataforma</a>
+              <a className="lp-btn lp-btn-white" href="#modulos">Ver módulos</a>
+            </>)}
           </div>
         </div>
       </section>
@@ -123,8 +128,11 @@ export default function Landing({ planes = [] }) {
         <NetworkArt seed={5} n={26} />
         <div className="lp-wrap lp-final-body">
           <h2>¿Listo para ver tu plan de infraestructura en vivo?</h2>
-          <p>Entra con tu correo y contraseña.</p>
-          <a className="lp-btn lp-btn-amber" href="/login">Iniciar sesión →</a>
+          <p>{prueba ? `Pruébalo gratis ${prueba.dias} días o entra con tu correo y contraseña.` : 'Entra con tu correo y contraseña.'}</p>
+          <div className="lp-cta" style={{ justifyContent: 'center', marginTop: 0 }}>
+            {prueba && <a className="lp-btn lp-btn-amber" href="/prueba">Prueba gratis →</a>}
+            <a className={prueba ? 'lp-btn lp-btn-white' : 'lp-btn lp-btn-amber'} href="/login">Iniciar sesión →</a>
+          </div>
         </div>
       </section>
 

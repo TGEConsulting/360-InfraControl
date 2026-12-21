@@ -6,6 +6,7 @@ import { Building, LogIn, Save, Settings2 } from 'lucide-react';
 import { Card, Kicker, PageHead, Dialog, Ico } from '@/components/ui';
 import { LoadingState, ErrorState, Toast, useAvisos } from '@/components/estados';
 import { InviteForm } from '@/components/Team';
+import { AdminPruebas } from '@/components/AdminPruebas';
 import { SECCIONES, ROLES, fmtPrecio } from '@/lib/plans';
 
 async function call(path, opts) {
@@ -145,7 +146,7 @@ export default function Admin() {
         <button className="btn btn-secondary" onClick={logout}>Salir</button>
       </header>
       <main className="ic-main ic-adm-main">
-        <PageHead title="Administración de empresas" sub="Paquetes y precios, altas, secciones habilitadas y accesos" />
+        <PageHead title="Administración de empresas" sub="Paquetes y precios, altas, pruebas gratis, secciones habilitadas y accesos" />
         {err ? <ErrorState mensaje={'No se pudo cargar la administración. ' + err} onReintentar={cargar} /> : !d ? <LoadingState etiqueta="Cargando empresas" /> : (<>
           <Card className="ic-panel">
             <Kicker>Paquetes y precios</Kicker>
@@ -165,6 +166,7 @@ export default function Admin() {
               <input readOnly className="input" aria-label="Enlace de invitación" value={link} onFocus={(e) => e.target.select()} className="input ic-invite-link-input" />
             </div>}
           </Card>
+          <AdminPruebas flash={flash} />
           <Card className="ic-panel ic-xscroll">
             <Kicker>Empresas ({d.empresas.length})</Kicker>
             <table className="table ic-adm-table ic-mt8">
@@ -173,7 +175,7 @@ export default function Admin() {
                 <tr>
                   <td><b>{e.nombre}</b></td>
                   <td>{e.secciones.length} de {Object.keys(SECCIONES).length}<div className="ic-sm">Base: {d.planes.find((p) => p.id === e.plan_id)?.nombre}</div></td>
-                  <td>{e.suscripcion_estado ? (COBRO[e.suscripcion_estado] || e.suscripcion_estado) : 'Sin suscripción'}{e.suscripcion_intervalo && <div className="ic-sm">{e.suscripcion_intervalo}{e.suscripcion_cancela_al_vencer ? ' · cancela al vencer' : ''}</div>}</td>
+                  <td>{e.suscripcion_estado ? (COBRO[e.suscripcion_estado] || e.suscripcion_estado) : e.prueba_vence ? `Prueba gratis ${new Date(e.prueba_vence) > new Date() ? 'hasta' : 'vencida el'} ${new Date(e.prueba_vence).toLocaleDateString('es-MX')}` : 'Sin suscripción'}{e.suscripcion_intervalo && <div className="ic-sm">{e.suscripcion_intervalo}{e.suscripcion_cancela_al_vencer ? ' · cancela al vencer' : ''}</div>}</td>
                   <td>{e.usuarios}</td><td>{e.hallazgos}</td>
                   <td>{e.activa ? 'Activa' : 'Suspendida'}</td>
                   <td className="ic-adm-actions">

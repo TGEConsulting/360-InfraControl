@@ -10,6 +10,7 @@ import { Detalle, Orden, Nuevo, otOf } from './screens2';
 import { ImportModal } from './ImportModal';
 import { Team } from './Team';
 import { Suscripcion } from './Suscripcion';
+import { BannerPrueba, PruebaVencida } from './Prueba';
 import { useTheme } from './ThemeToggle';
 import { ROLES, SECCIONES, REGLAS } from '@/lib/plans';
 
@@ -112,6 +113,8 @@ export default function App() {
     api('/api/me').then((m) => {
       if (m.viaSuper && !m.empresa) { window.location.href = '/admin'; return; }
       setMe(m);
+      // Prueba gratis vencida: el servidor bloquea los datos, solo queda Suscripción.
+      if (m.empresa.prueba?.vencida && !m.viaSuper) return setR([]);
       // Sin ninguna sección de hallazgos contratada no se piden datos (el servidor respondería 403).
       return REGLAS.verHallazgos(m.empresa.secciones) ? api('/api/hallazgos').then(setR) : setR([]);
     }).catch((e) => setError(e.message));
@@ -126,6 +129,9 @@ export default function App() {
   if (!R || !me) return (
     <main className="ic-page" aria-busy="true"><LoadingState etiqueta="Cargando InfraControl 360" forma="tablero" /></main>
   );
+
+  const logout = async () => { try { await fetch('/api/login', { method: 'DELETE' }); } finally { window.location.href = '/'; } };
+  if (me.empresa.prueba?.vencida && !me.viaSuper) return <PruebaVencida me={me} flash={flash} logout={logout} />;
 
   const has = (k) => me.empresa.secciones.includes(k);
   const canCreate = me.perms.crear && REGLAS.crearHallazgo(me.empresa.secciones);
@@ -167,7 +173,6 @@ export default function App() {
     catch (e) { flash('No se pudo importar: ' + e.message, 'error'); }
   };
   const exitEmpresa = async () => { try { await fetch('/api/admin/entrar', { method: 'DELETE' }); } finally { window.location.href = '/admin'; } };
-  const logout = async () => { try { await fetch('/api/login', { method: 'DELETE' }); } finally { window.location.href = '/'; } };
 
   const q = query.toLowerCase();
   const view = R.filter((t) => {
@@ -223,6 +228,7 @@ export default function App() {
             <button className="btn btn-secondary ic-super-btn" onClick={exitEmpresa}>Volver al panel</button>
           </div>
         )}
+        <BannerPrueba prueba={me.empresa.prueba} admin={me.perms.usuarios} go={go} />
         <header className="ic-head">
           <button className="btn btn-secondary btn-icon ic-menu-btn" aria-label="Abrir menú" aria-expanded={navOpen} onClick={() => setNavOpen(true)}><Ico i={Menu} size={20} /></button>
           <div className="ic-crumb">

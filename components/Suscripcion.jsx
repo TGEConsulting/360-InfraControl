@@ -42,7 +42,10 @@ export function Suscripcion({ flash }) {
         {sub ? (<div className="ic-text">
           <b>{ESTADOS[sub.estado] || sub.estado}</b> · paquete {d.planes.find((p) => p.id === d.plan_id)?.nombre} · pago {sub.intervalo || '—'}
           {sub.vence && <> · {sub.cancela_al_vencer ? 'termina el' : 'se renueva el'} {fecha(sub.vence)}</>}
-        </div>) : <div className="ic-text ic-mute">Sin suscripción de pago. Paquete actual: {d.planes.find((p) => p.id === d.plan_id)?.nombre}.</div>}
+        </div>) : d.prueba && !d.prueba.pagando ? <div className="ic-text">
+          <b>{d.prueba.vencida ? 'Prueba gratis terminada' : 'En prueba gratis'}</b> · paquete {d.planes.find((p) => p.id === d.plan_id)?.nombre} · {d.prueba.vencida ? 'terminó' : 'termina'} el {fecha(d.prueba.vence)}.
+          {!d.prueba.vencida && <> Si pagas antes, la prueba termina en ese momento y empieza tu suscripción.</>}
+        </div> : <div className="ic-text ic-mute">Sin suscripción de pago. Paquete actual: {d.planes.find((p) => p.id === d.plan_id)?.nombre}.</div>}
         {d.puede_administrar && <div><button className="btn btn-secondary" disabled={!!busy || !d.configurado} onClick={() => ir('/api/suscripcion/portal', null, 'portal')}><Ico i={ExternalLink} />{busy === 'portal' ? 'Abriendo…' : 'Administrar suscripción'}</button>
           <span className="ic-sm ic-ml8">Tarjeta, facturas y cancelación, en Stripe.</span></div>}
         {!d.configurado && <div className="ic-text ic-mute">El pago en línea aún no está disponible. Para contratar, comunícate con TGE Consulting.</div>}

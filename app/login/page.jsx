@@ -39,7 +39,7 @@ export default function Login() {
           {err && <div id="login-err" role="alert" className="ic-login-error"><TriangleExclamationPoint size={16} strokeWidth={1.5} aria-hidden="true" />{err}</div>}
         </div>
         <button className="btn btn-primary" type="submit" disabled={busy || !email || !pw}><LogIn size={16} strokeWidth={1.5} aria-hidden="true" />{busy ? 'Verificando…' : 'Entrar'}</button>
-        <div className="ic-login-note">¿Sin cuenta? Pide a tu administrador un enlace de invitación.</div>
+        <div className="ic-login-note">¿Sin cuenta? <a href="/prueba">Prueba gratis</a> o pide a tu administrador un enlace de invitación.</div>
       </form>
     </main>
   );
