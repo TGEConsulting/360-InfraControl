@@ -1,66 +1,50 @@
-/* Industry — design-system tokens and component classes. This file is the source of truth for the system's look; retune it here and see readme.md. */
-@import url('https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;700&family=Barlow+Condensed:wght@400;600&display=swap');
+/* Clases de componentes de InfraControl 360 (antes sistema "Industry").
+   Desde la fase 4 los valores vienen de TGE UI: colores, letra, espacio, radios y sombras. */
+/* La letra Inter se carga con next/font en app/layout.jsx (sin @import de fuentes). */
 
-:root {
-  --color-bg: #f2f2f3;
-  --color-surface: #e9e9ea;
-  --color-text: #1d1f20;
-  --color-accent: #5980a6;
-  --color-accent-2: #728fab;
-  --color-divider: color-mix(in srgb, #1d1f20 16%, transparent);
+:root, [data-theme="dark"] {
+  /* Fase 4: todas las variables de la app salen de TGE UI (app/tge-ui/tokens.css).
+     Los nombres antiguos (--color-*, --ok, --warn, --err) se conservan como alias para no
+     tocar cada pantalla; el valor siempre es una variable --tge-. Claro y oscuro cambian
+     solos porque las variables --tge- ya cambian con data-theme. */
+  --color-bg: var(--tge-color-bg);
+  --color-surface: var(--tge-color-surface);
+  --color-text: var(--tge-color-text);
+  --color-divider: var(--tge-color-border);
+  --color-accent: var(--tge-color-primary);
+  --color-accent-text: var(--tge-color-primary);
+  --color-accent-100: var(--tge-color-primary-soft);
+  --color-accent-600: var(--tge-color-primary-hover);
+  --color-accent-700: var(--ic-brand-navy);
+  --color-accent-800: var(--tge-color-primary-hover);
+  --color-neutral-100: color-mix(in srgb, var(--tge-color-text) 6%, var(--tge-color-surface));
+  --color-neutral-500: var(--tge-color-text-subtle);
+  --color-neutral-800: var(--tge-color-text-muted);
+  --color-neutral-900: var(--tge-color-text);
+  --ok: var(--tge-color-success); --ok-bg: var(--tge-color-success-soft);
+  --warn: var(--tge-color-warning); --warn-bg: var(--tge-color-warning-soft);
+  --err: var(--tge-color-danger); --err-bg: var(--tge-color-danger-soft);
+  --ic-sidebar: var(--tge-color-surface);
+  --ic-muted: var(--tge-color-text-muted);
 
-  /* Tonal ramps — generated in OKLCH on one shared lightness scale, so the
-     same step of any role matches the others in visual value. */
-  --color-neutral-100: #f5f5f8;
-  --color-neutral-200: #e7e7ea;
-  --color-neutral-300: #d4d4d7;
-  --color-neutral-400: #b7b7ba;
-  --color-neutral-500: #98989b;
-  --color-neutral-600: #7a7a7d;
-  --color-neutral-700: #5d5d60;
-  --color-neutral-800: #424244;
-  --color-neutral-900: #2b2b2d;
+  /* Letra: Inter (cargada con next/font en app/layout.jsx) */
+  --font-heading: var(--tge-font-sans);
+  --font-heading-weight: var(--tge-weight-semibold);
+  --font-body: var(--tge-font-sans);
 
-  --color-accent-100: #eef6ff;
-  --color-accent-200: #d6ebff;
-  --color-accent-300: #b5d9fd;
-  --color-accent-400: #94bce3;
-  --color-accent-500: #749dc4;
-  --color-accent-600: #597ea3;
-  --color-accent-700: #416180;
-  --color-accent-800: #2c455d;
-  --color-accent-900: #1d2d3d;
-
-  --color-accent-2-100: #eef6ff;
-  --color-accent-2-200: #d6ebff;
-  --color-accent-2-300: #bdd8f2;
-  --color-accent-2-400: #9ebbd8;
-  --color-accent-2-500: #7e9cb8;
-  --color-accent-2-600: #627d98;
-  --color-accent-2-700: #486077;
-  --color-accent-2-800: #314457;
-  --color-accent-2-900: #1f2d3a;
-
-  --font-heading: "Barlow Condensed", system-ui, sans-serif;
-  --font-heading-weight: 600;
-  --font-body: "Barlow", system-ui, sans-serif;
-
-  --space-1: 3.4px;
-  --space-2: 6.8px;
-  --space-3: 10.2px;
-  --space-4: 13.6px;
-  --space-6: 20.4px;
-  --space-8: 27.2px;
-
-  --radius-sm: 2px;
-  --radius-md: 4px;
-  --radius-lg: 7px;
-
-  /* Elevation — derived from the ground: soft ink-tinted shadows on a
-     light theme, a hairline edge + ambient darkness on a dark one. */
-  --shadow-sm: 0 1px 2px color-mix(in srgb, #2b2b2d 14%, transparent);
-  --shadow-md: 0 3px 10px color-mix(in srgb, #2b2b2d 16%, transparent);
-  --shadow-lg: 0 12px 32px color-mix(in srgb, #2b2b2d 22%, transparent);
+  /* Espacio, radios y sombras de TGE UI */
+  --space-1: var(--tge-space-1);
+  --space-2: var(--tge-space-2);
+  --space-3: var(--tge-space-3);
+  --space-4: var(--tge-space-4);
+  --space-6: var(--tge-space-6);
+  --space-8: var(--tge-space-8);
+  --radius-sm: var(--tge-radius-sm);
+  --radius-md: var(--tge-radius-md);
+  --radius-lg: var(--tge-radius-lg);
+  --shadow-sm: var(--tge-shadow-sm);
+  --shadow-md: var(--tge-shadow-md);
+  --shadow-lg: var(--tge-shadow-lg);
 }
 
 body {
@@ -73,7 +57,7 @@ h1, h2, h3, h4 { font-family: var(--font-heading); font-weight: var(--font-headi
 .blueprint {
   position: relative;
   border: 1px solid var(--color-divider);
-  border-radius: 0;
+  border-radius: var(--tge-radius-lg);
 }
 /* The overlay image treatments (halftone, duotone) clip their overlay
    (overflow:hidden); a blueprint wrapper draws its registration marks
@@ -105,24 +89,24 @@ h1, h2, h3, h4 { font-family: var(--font-heading); font-weight: var(--font-headi
    ══════════════════════════════════════════════════════════════════════ */
 
 *, *::before, *::after { box-sizing: border-box; }
-body { margin: 0; font-size: 15px; line-height: 1.55; font-weight: 400; }
+body { margin: 0; font-size: 14px; line-height: 1.55; font-weight: 400; }
 h1, h2, h3, h4, h5, h6 {
   font-family: var(--font-heading); font-weight: var(--font-heading-weight);
   line-height: 1.12; letter-spacing: -0.015em; margin: 0 0 var(--space-2);
 }
-h1 { font-size: 42px; }
-h2 { font-size: 32px; }
-h3 { font-size: 25px; }
-h4 { font-size: 20px; }
+h1 { font-size: 36px; }
+h2 { font-size: 24px; }
+h3 { font-size: 20px; }
+h4 { font-size: 18px; }
 h5 { font-size: 16px; }
-h6 { font-size: 13px; }
+h6 { font-size: 14px; }
 h6 { letter-spacing: 0.08em; text-transform: uppercase; }
 p { margin: 0 0 var(--space-3); }
 a { color: var(--color-accent); text-underline-offset: 3px; }
 img { display: block; max-width: 100%; }
 figure { margin: 0; }
 figcaption {
-  font-size: 11px; margin-top: var(--space-1);
+  font-size: 12px; margin-top: var(--space-1);
   color: color-mix(in srgb, var(--color-text) 55%, transparent);
 }
 .text-muted { color: color-mix(in srgb, var(--color-text) 55%, transparent); }
@@ -195,7 +179,7 @@ textarea.input { min-height: 90px; resize: vertical; }
 }
 .seg-opt {
   display: inline-flex; align-items: center; gap: 6px;
-  padding: 7px 12px; font-size: 13px; cursor: pointer;
+  padding: 7px 12px; font-size: 14px; cursor: pointer;
 }
 .seg-opt + .seg-opt { border-left: 1px solid var(--color-divider); }
 .seg-opt:has(input:checked) { background: var(--color-accent); color: var(--color-bg); }
@@ -207,14 +191,14 @@ textarea.input { min-height: 90px; resize: vertical; }
   display: flex; flex-direction: column; gap: var(--space-2);
   padding: var(--space-3); border-radius: var(--radius-md); background: var(--color-surface);
 }
-.card-kicker { font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--color-accent); }
+.card-kicker { font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--color-accent); }
 .card-title {
   font-family: var(--font-heading); font-weight: var(--font-heading-weight);
-  font-size: 17px; line-height: 1.2;
+  font-size: 18px; line-height: 1.2;
 }
-.card-body { margin: 0; font-size: 13px; opacity: 0.8; flex: 1; }
+.card-body { margin: 0; font-size: 14px; opacity: 0.8; flex: 1; }
 .card-meta {
-  display: flex; align-items: center; gap: 6px; font-size: 11px;
+  display: flex; align-items: center; gap: 6px; font-size: 12px;
   color: color-mix(in srgb, var(--color-text) 50%, transparent);
 }
 .elev-sm { box-shadow: var(--shadow-sm); }
@@ -223,7 +207,7 @@ textarea.input { min-height: 90px; resize: vertical; }
 
 /* — tags — */
 .tag {
-  display: inline-flex; align-items: center; font-size: 11px;
+  display: inline-flex; align-items: center; font-size: 12px;
   letter-spacing: 0.02em; padding: 3px 10px;
   border-radius: calc(var(--radius-md) * 0.75);
 }
@@ -248,7 +232,7 @@ textarea.input { min-height: 90px; resize: vertical; }
 /* — tables — */
 .table { width: 100%; border-collapse: collapse; font-size: 14px; }
 .table th {
-  text-align: left; font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase;
+  text-align: left; font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase;
   color: color-mix(in srgb, var(--color-text) 60%, transparent);
   padding: var(--space-2); border-bottom: 1px solid var(--color-divider);
 }
@@ -276,11 +260,13 @@ textarea.input { min-height: 90px; resize: vertical; }
 .dialog-body { font-size: 14px; opacity: 0.85; }
 .dialog-actions { display: flex; justify-content: flex-end; gap: var(--space-2); margin-top: var(--space-2); }
 
-/* — blueprint frame: components are wireframe objects (see .blueprint
-     and .corner above) — square, transparent, hairline-bordered — */
-.card, .btn, .input, .tag, .seg, .dialog { border-radius: 0; }
-.card, .dialog { background: transparent; border: 1px solid var(--color-divider); }
+/* — marcos y radios de TGE UI: 8 px botones y campos, 12 px tarjetas,
+     16 px ventanas, etiquetas en píldora — */
+.card { border-radius: var(--tge-radius-lg); }
+.btn, .input, .seg { border-radius: var(--tge-radius-md); }
+.tag { border-radius: var(--tge-radius-full); }
+.dialog { border-radius: var(--tge-radius-xl); }
+.card, .dialog { background: var(--tge-color-surface); border: 1px solid var(--color-divider); }
 .btn { border: 1px solid var(--color-divider); }
 .btn-primary { border-color: var(--color-accent); }
 .btn-ghost { border-color: transparent; }
-

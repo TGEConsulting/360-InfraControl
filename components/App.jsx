@@ -1,7 +1,10 @@
 'use client';
 import React from 'react';
+import { usePathname, useRouter } from 'next/navigation';
+import { ChartLine, ClipboardList, CreditCard, LayoutDashboard, Lock, Menu, Moon, Plus, Search, SearchX, SquareKanban, Sun, Ticket, Users, Wrench } from 'lucide-react';
 import { LogoMark } from './Logo';
-import { Icon, Corners, mix, Dialog } from './ui';
+import { Ico, Dialog, useFocusTrap } from './ui';
+import { LoadingState, EmptyState, ErrorState, Toast, useAvisos } from './estados';
 import { Dashboard, Plan, Kanban, Tickets, Indicadores, Contratistas } from './screens';
 import { Detalle, Orden, Nuevo, otOf } from './screens2';
 import { ImportModal } from './ImportModal';
@@ -13,72 +16,100 @@ import { ROLES, SECCIONES, REGLAS } from '@/lib/plans';
 
 const NAV = [
   ['Operación', [
-    ['dashboard', 'Dashboard', 'M3 3h7v9H3zM14 3h7v5h-7zM14 12h7v9h-7zM3 16h7v5H3z'],
-    ['plan', 'Plan de Infraestructura', 'M9 4H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2h-3M8 11h8M8 15h6M9 2h6a1 1 0 0 1 1 1v2a1 1 0 0 1-1 1H9a1 1 0 0 1-1-1V3a1 1 0 0 1 1-1z'],
-    ['kanban', 'Tablero Kanban', 'M3 4h5v16H3zM10 4h5v10h-5zM17 4h4v13h-4z'],
-    ['tickets', 'Tickets', 'M3 8a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v2a2 2 0 0 0 0 4v2a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-2a2 2 0 0 0 0-4zM13 6v12'],
-    ['orden', 'Órdenes de Trabajo', 'M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18v3h3l6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2-2z'],
+    ['dashboard', 'Dashboard', LayoutDashboard],
+    ['plan', 'Plan de Infraestructura', ClipboardList],
+    ['kanban', 'Tablero Kanban', SquareKanban],
+    ['tickets', 'Tickets', Ticket],
+    ['orden', 'Órdenes de Trabajo', Wrench],
   ]],
   ['Análisis', [
-    ['indicadores', 'Indicadores', 'M3 3v18h18M7 15l4-5 3 3 5-7'],
-    ['contratistas', 'Contratistas PIE', 'M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM22 21v-2a4 4 0 0 0-3-3.87M16 3.13A4 4 0 0 1 16 11'],
+    ['indicadores', 'Indicadores', ChartLine],
+    ['contratistas', 'Contratistas PIE', Users],
   ]],
 ];
 const CRUMB = { equipo: 'Equipo y accesos', suscripcion: 'Suscripción', dashboard: 'Dashboard', plan: 'Plan de Infraestructura', kanban: 'Tablero Kanban', tickets: 'Tickets', nuevo: 'Nuevo Hallazgo', indicadores: 'Indicadores', contratistas: 'Contratistas PIE' };
-const sectionLabel = { fontSize: 12, letterSpacing: '.12em', textTransform: 'uppercase', color: mix(72) };
-const navBase = { display: 'flex', alignItems: 'center', gap: 11, padding: '9px 16px', fontFamily: 'var(--font-heading)', fontWeight: 600, fontSize: 14.5, letterSpacing: '.01em', cursor: 'pointer', borderLeft: '2px solid transparent', background: 'none', border: 0, borderLeftWidth: 2, borderLeftStyle: 'solid', width: '100%', textAlign: 'left' };
 
+// ───── Direcciones: cada pantalla tiene la suya (Atrás, recargar y compartir enlace funcionan).
+// /app · /app/plan · /app/kanban · /app/tickets · /app/orden · /app/indicadores · /app/contratistas
+// /app/nuevo · /app/equipo · /app/suscripcion · /app/hallazgo/<folio> · /app/hallazgo/<folio>/orden
+const SIMPLES = ['plan', 'kanban', 'tickets', 'orden', 'indicadores', 'contratistas', 'nuevo', 'equipo', 'suscripcion'];
+export function rutaDe(pathname) {
+  const seg = (pathname || '').replace(/^\/app\/?/, '').split('/').filter(Boolean).map((s) => { try { return decodeURIComponent(s); } catch { return s; } });
+  if (!seg.length) return { route: 'dashboard' };
+  if (seg[0] === 'hallazgo' && seg[1] && !seg[2]) return { route: 'detalle', id: seg[1] };
+  if (seg[0] === 'hallazgo' && seg[1] && seg[2] === 'orden' && !seg[3]) return { route: 'orden', id: seg[1] };
+  if (seg.length === 1 && SIMPLES.includes(seg[0])) return { route: seg[0] };
+  return { route: 'no-existe' };
+}
+export function direccionDe(route, id) {
+  if (route === 'dashboard') return '/app';
+  if (route === 'detalle' && id) return '/app/hallazgo/' + encodeURIComponent(id);
+  if (route === 'orden' && id) return '/app/hallazgo/' + encodeURIComponent(id) + '/orden';
+  return '/app/' + route;
+}
+
+class ApiError extends Error { constructor(msg, status) { super(msg); this.status = status; } }
 async function api(path, opts) {
   const res = await fetch(path, { headers: { 'Content-Type': 'application/json' }, ...opts });
-  if (res.status === 401) { window.location.href = '/login'; throw new Error('Sesión expirada'); }
-  if (!res.ok) throw new Error((await res.json().catch(() => ({}))).error || res.statusText);
+  if (res.status === 401) { window.location.href = '/login'; throw new ApiError('Sesión expirada', 401); }
+  if (!res.ok) throw new ApiError((await res.json().catch(() => ({}))).error || res.statusText, res.status);
   return res.json();
 }
 
 // Carga los datos de una sección desde su endpoint (el servidor responde 403 si la sección no está contratada).
 function Remote({ path, dep, children }) {
-  const [st, setSt] = React.useState({ d: null, e: '' });
+  const [st, setSt] = React.useState({ d: null, e: null });
+  const [intento, setIntento] = React.useState(0);
   React.useEffect(() => {
     let vivo = true;
-    api(path).then((d) => vivo && setSt({ d, e: '' })).catch((e) => vivo && setSt({ d: null, e: e.message }));
+    setSt({ d: null, e: null });
+    api(path).then((d) => vivo && setSt({ d, e: null })).catch((e) => vivo && setSt({ d: null, e }));
     return () => { vivo = false; };
-  }, [path, dep]);
-  if (st.e) return <NoIncluida msg={st.e} />;
-  if (!st.d) return <div style={{ padding: 40, color: mix(72) }}>Cargando…</div>;
+  }, [path, dep, intento]);
+  if (st.e?.status === 403) return <NoIncluida msg={st.e.message} />;
+  if (st.e) return <section className="ic-screen ic-page"><ErrorState mensaje={'No se pudieron cargar los datos. ' + st.e.message} onReintentar={() => setIntento((n) => n + 1)} /></section>;
+  if (!st.d) return <section className="ic-screen ic-page"><LoadingState forma="tablero" /></section>;
   return children(st.d);
 }
 const NoIncluida = ({ msg = 'Esta sección no está incluida en el paquete de tu empresa.' }) => (
-  <section className="ic-screen" style={{ padding: '40px 28px', maxWidth: 720 }}>
-    <h3 style={{ marginTop: 0 }}>Sección no disponible</h3>
-    <p style={{ color: mix(72), fontSize: 14 }}>{msg} Para activarla, pide a TGE Consulting un cambio de paquete.</p>
+  <section className="ic-screen ic-page ic-w-720">
+    <EmptyState icono={<Lock size={40} strokeWidth={1.5} />} titulo="Sección no disponible" descripcion={`${msg} Para activarla, pide a TGE Consulting un cambio de paquete.`} />
+  </section>
+);
+const NoExiste = ({ go, titulo = 'Esta pantalla no existe', descripcion = 'La dirección no corresponde a ninguna pantalla de InfraControl 360.' }) => (
+  <section className="ic-screen ic-page ic-w-720">
+    <EmptyState icono={<SearchX size={40} strokeWidth={1.5} />} titulo={titulo} descripcion={descripcion} accion={<button className="btn btn-secondary" onClick={() => go('dashboard')}>Ir al Dashboard</button>} />
   </section>
 );
 
 export default function App() {
+  const pathname = usePathname();
+  const router = useRouter();
+  const { route, id: rutaId } = rutaDe(pathname);
   const [R, setR] = React.useState(null);
   const [me, setMe] = React.useState(null);
-  const [route, setRoute] = React.useState('dashboard');
   const [theme, toggleTheme] = useTheme();
-  const [selId, setSelId] = React.useState(null);
   const [filter, setFilter] = React.useState('todos');
   const [query, setQuery] = React.useState('');
   const [importOpen, setImportOpen] = React.useState(false);
   const [dlg, setDlg] = React.useState(null);
-  const [toast, setToast] = React.useState('');
   const [navOpen, setNavOpen] = React.useState(false);
   const [error, setError] = React.useState('');
-  const timer = React.useRef(null);
+  const [carga, setCarga] = React.useState(0);
+  const [aviso, flash, cerrarAviso] = useAvisos();
+  const side = React.useRef(null);
+  // En celular el menú lateral es una ventana: retiene el foco, se cierra con Esc y devuelve el foco al botón.
+  useFocusTrap(side, () => setNavOpen(false), navOpen);
 
-  const flash = React.useCallback((m) => { setToast(m); clearTimeout(timer.current); timer.current = setTimeout(() => setToast(''), 4200); }, []);
-  // Regreso de Stripe Checkout: el webhook es quien activa la suscripción; aquí solo se avisa.
+  // Regreso de Stripe Checkout (/app?suscripcion=…): el webhook es quien activa la suscripción; aquí solo se avisa.
   React.useEffect(() => {
     const q = new URLSearchParams(window.location.search).get('suscripcion');
     if (!q) return;
-    setRoute('suscripcion');
     flash(q === 'ok' ? 'Pago recibido. La suscripción se activa en cuanto Stripe la confirme.' : 'Pago cancelado. No se hizo ningún cargo.');
-    window.history.replaceState(null, '', '/app');
-  }, [flash]);
+    router.replace('/app/suscripcion');
+  }, [flash, router]);
   React.useEffect(() => {
+    setError('');
     api('/api/me').then((m) => {
       if (m.viaSuper && !m.empresa) { window.location.href = '/admin'; return; }
       setMe(m);
@@ -87,28 +118,35 @@ export default function App() {
       // Sin ninguna sección de hallazgos contratada no se piden datos (el servidor respondería 403).
       return REGLAS.verHallazgos(m.empresa.secciones) ? api('/api/hallazgos').then(setR) : setR([]);
     }).catch((e) => setError(e.message));
-  }, []);
+  }, [carga]);
+  React.useEffect(() => { setNavOpen(false); }, [pathname]);
 
-  if (error) return <div style={{ padding: 40 }}>No se pudo cargar la base de datos: {error}</div>;
-  if (!R || !me) return <div style={{ padding: 40, color: mix(72) }}>Cargando InfraControl 360…</div>;
+  if (error) return (
+    <main className="ic-page ic-w-720 ic-center-page">
+      <ErrorState mensaje={'No se pudo cargar la información de InfraControl 360. ' + error} onReintentar={() => setCarga((n) => n + 1)} />
+    </main>
+  );
+  if (!R || !me) return (
+    <main className="ic-page" aria-busy="true"><LoadingState etiqueta="Cargando InfraControl 360" forma="tablero" /></main>
+  );
 
   const logout = async () => { try { await fetch('/api/login', { method: 'DELETE' }); } finally { window.location.href = '/'; } };
   if (me.empresa.prueba?.vencida && !me.viaSuper) return <PruebaVencida me={me} flash={flash} logout={logout} />;
 
   const has = (k) => me.empresa.secciones.includes(k);
-  const go = (r) => { setRoute(r); setNavOpen(false); };
   const canCreate = me.perms.crear && REGLAS.crearHallazgo(me.empresa.secciones);
   // Rutas de secciones no contratadas muestran un aviso; el servidor también las bloquea.
   const permitida = (r) => (r in SECCIONES ? has(r) : ['detalle', 'nuevo'].includes(r) ? REGLAS.verHallazgos(me.empresa.secciones) && (r !== 'nuevo' || canCreate) : true);
-  const selR = R.find((x) => x.id === selId) || R[0];
-  const openTicket = (id) => { setSelId(id); setRoute('detalle'); };
+  const selR = rutaId ? R.find((x) => x.id === rutaId) : R[0];
+  const go = (r, id) => router.push(direccionDe(r, id || (['detalle', 'orden'].includes(r) ? selR?.id : undefined)));
+  const openTicket = (id) => go('detalle', id);
 
   // Actualización optimista + persistencia en Neon
   const patch = async (id, changes, msg) => {
     const prev = R;
     setR((rs) => rs.map((r) => (r.id === id ? { ...r, ...changes } : r)));
     try { const saved = await api('/api/hallazgos/' + id, { method: 'PATCH', body: JSON.stringify(changes) }); setR((rs) => rs.map((r) => (r.id === id ? saved : r))); if (msg) flash(msg); }
-    catch (e) { setR(prev); flash('No se pudo guardar: ' + e.message); }
+    catch (e) { setR(prev); flash('No se pudo guardar: ' + e.message, 'error'); }
   };
   const actions = {
     setStatus: (id, estatus, msg) => {
@@ -127,12 +165,12 @@ export default function App() {
     doReject: (id, m) => { if (m && m.trim()) patch(id, { estatus: 'En proceso', validacion: { estado: 'Rechazada', motivo: m.trim() } }, 'Validación rechazada — OT regresada a En ejecución'); },
   };
   const create = async (h) => {
-    try { const [rec] = await api('/api/hallazgos', { method: 'POST', body: JSON.stringify({ hallazgo: h }) }); setR((rs) => [...rs, rec]); setSelId(rec.id); setRoute('detalle'); flash('Hallazgo creado — Ticket y Orden de Trabajo generados'); }
-    catch (e) { flash('No se pudo crear: ' + e.message); }
+    try { const [rec] = await api('/api/hallazgos', { method: 'POST', body: JSON.stringify({ hallazgo: h }) }); setR((rs) => [...rs, rec]); go('detalle', rec.id); flash('Hallazgo creado — Ticket y Orden de Trabajo generados'); }
+    catch (e) { flash('No se pudo crear: ' + e.message, 'error'); }
   };
   const doImport = async (rows) => {
     try { const out = await api('/api/hallazgos', { method: 'POST', body: JSON.stringify({ hallazgos: rows }) }); setR((rs) => [...rs, ...out]); setImportOpen(false); flash(out.length + ' hallazgos importados con folio consecutivo del sistema'); }
-    catch (e) { flash('No se pudo importar: ' + e.message); }
+    catch (e) { flash('No se pudo importar: ' + e.message, 'error'); }
   };
   const exitEmpresa = async () => { try { await fetch('/api/admin/entrar', { method: 'DELETE' }); } finally { window.location.href = '/admin'; } };
 
@@ -141,81 +179,83 @@ export default function App() {
     const mF = filter === 'todos' || (filter === 'abiertos' && t.estatus === 'Abierto') || (filter === 'proceso' && t.estatus === 'En proceso') || (filter === 'cerrados' && t.estatus === 'Cerrado');
     return mF && (!q || [t.id, t.area, t.edificio, t.categoria, t.desc, t.ejecutor, t.norma, t.prio].join(' ').toLowerCase().includes(q));
   });
+  const limpiarFiltros = () => { setFilter('todos'); setQuery(''); };
   const nextNum = R.reduce((m, r) => Math.max(m, parseInt(String(r.id).slice(-6), 10)), 0);
   const active = route === 'detalle' ? 'plan' : route;
   const crumb = route === 'detalle' ? selR?.id : route === 'orden' ? (selR ? otOf(selR) : '') : CRUMB[route];
+  const navItem = (k, label, Icono) => {
+    const on = active === k;
+    return (<button key={k} className={'ic-hover ic-nav-item' + (on ? ' is-on' : '')} aria-current={on ? 'page' : undefined} onClick={() => go(k)}>
+      <Ico i={Icono} size={20} /><span>{label}</span></button>);
+  };
+  const falta = (rutaId && !selR) || (['detalle', 'orden'].includes(route) && !selR);
 
   return (
-    <div className="ic-shell" style={{ display: 'flex', minHeight: '100vh', background: 'var(--color-bg)', color: 'var(--color-text)', fontFamily: 'var(--font-body)' }}>
+    <div className="ic-shell">
       {navOpen && <button className="ic-scrim" aria-label="Cerrar menú" onClick={() => setNavOpen(false)} />}
-      <aside className={'ic-side' + (navOpen ? ' open' : '')} style={{ width: 250, flex: 'none', background: 'var(--ic-sidebar)', borderRight: '1px solid var(--color-divider)', display: 'flex', flexDirection: 'column', position: 'sticky', top: 0, height: '100vh' }}>
-        <div style={{ padding: '18px 16px 14px', borderBottom: '1px solid var(--color-divider)', display: 'flex', alignItems: 'center', gap: 11 }}>
-          <LogoMark size={36} style={{ flex: 'none' }} />
-          <div style={{ lineHeight: 1.1 }}>
-            <div style={{ fontFamily: 'var(--font-heading)', fontWeight: 600, fontSize: 16, letterSpacing: '.01em' }}>InfraControl 360</div>
-            <div style={{ fontSize: 12, letterSpacing: '.06em', textTransform: 'uppercase', color: mix(72) }}>{me.empresa.nombre}</div>
+      <aside ref={side} className={'ic-side' + (navOpen ? ' open' : '')} aria-label="Menú principal">
+        <div className="ic-side-brand">
+          <LogoMark size={36} className="ic-flex-none" />
+          <div className="ic-side-brand-text">
+            <div className="ic-side-name">InfraControl 360</div>
+            <div className="ic-side-company">{me.empresa.nombre}</div>
           </div>
         </div>
-        <nav className="ic-scroll" style={{ flex: 1, overflowY: 'auto', padding: '10px 0', display: 'flex', flexDirection: 'column', gap: 1 }}>
-          {NAV.map(([sec, items]) => [sec, items.filter(([k]) => k === 'dashboard' || me.empresa.secciones.includes(k === 'orden' ? 'orden' : k))]).filter(([, items]) => items.length).map(([sec, items]) => (<React.Fragment key={sec}>
-            <div style={{ ...sectionLabel, padding: '8px 16px 4px' }}>{sec}</div>
-            {items.map(([k, label, d]) => {
-              const on = active === k;
-              return (<button key={k} className="ic-hover" aria-current={on ? 'page' : undefined} onClick={() => go(k)}
-                style={{ ...navBase, color: on ? 'var(--color-accent-text)' : mix(78), background: on ? 'color-mix(in srgb,var(--color-accent) 13%,transparent)' : 'none', borderLeftColor: on ? 'var(--color-accent)' : 'transparent' }}>
-                <Icon d={d} size={17} sw={1.5} /><span>{label}</span></button>);
-            })}
+        <nav className="ic-scroll ic-side-nav">
+          {NAV.map(([sec, items]) => [sec, items.filter(([k]) => k === 'dashboard' || me.empresa.secciones.includes(k))]).filter(([, items]) => items.length).map(([sec, items]) => (<React.Fragment key={sec}>
+            <div className="ic-side-section">{sec}</div>
+            {items.map(([k, label, I]) => navItem(k, label, I))}
           </React.Fragment>))}
           {me.perms.usuarios && (<>
-            <div style={{ ...sectionLabel, padding: '12px 16px 4px' }}>Administración</div>
-            <button className="ic-hover" aria-current={active === 'equipo' ? 'page' : undefined} onClick={() => go('equipo')} style={{ ...navBase, color: active === 'equipo' ? 'var(--color-accent-text)' : mix(78), background: active === 'equipo' ? 'color-mix(in srgb,var(--color-accent) 13%,transparent)' : 'none', borderLeftColor: active === 'equipo' ? 'var(--color-accent)' : 'transparent' }}><Icon d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM22 21v-2a4 4 0 0 0-3-3.87M16 3.13A4 4 0 0 1 16 11" size={17} sw={1.5} /><span>Equipo y accesos</span></button>
-            <button className="ic-hover" aria-current={active === 'suscripcion' ? 'page' : undefined} onClick={() => go('suscripcion')} style={{ ...navBase, color: active === 'suscripcion' ? 'var(--color-accent-text)' : mix(78), background: active === 'suscripcion' ? 'color-mix(in srgb,var(--color-accent) 13%,transparent)' : 'none', borderLeftColor: active === 'suscripcion' ? 'var(--color-accent)' : 'transparent' }}><Icon d="M2 7h20v12H2zM2 11h20M6 15h4" size={17} sw={1.5} /><span>Suscripción</span></button>
+            <div className="ic-side-section is-admin">Administración</div>
+            {navItem('equipo', 'Equipo y accesos', Users)}
+            {navItem('suscripcion', 'Suscripción', CreditCard)}
           </>)}
         </nav>
-        <div style={{ padding: '12px 16px', borderTop: '1px solid var(--color-divider)', display: 'flex', alignItems: 'center', gap: 10 }}>
-          <div className="ic-avatar" style={{ width: 32, height: 32, borderRadius: '50%', display: 'grid', placeItems: 'center', fontFamily: 'var(--font-heading)', fontWeight: 600, fontSize: 13, flex: 'none' }}>{me.user.nombre.split(' ').map((w) => w[0]).slice(0, 2).join('').toUpperCase()}</div>
-          <div style={{ lineHeight: 1.15, minWidth: 0 }}>
-            <div style={{ fontSize: 13, fontWeight: 500, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{me.user.nombre}</div>
-            <div style={{ fontSize: 12, color: mix(72) }}>{ROLES[me.user.rol]}</div>
+        <div className="ic-side-user">
+          <div className="ic-avatar">{me.user.nombre.split(' ').map((w) => w[0]).slice(0, 2).join('').toUpperCase()}</div>
+          <div className="ic-side-user-text">
+            <div className="ic-side-user-name">{me.user.nombre}</div>
+            <div className="ic-sm">{ROLES[me.user.rol]}</div>
           </div>
         </div>
       </aside>
 
-      <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column' }}>
+      <div className="ic-body">
         {me.viaSuper && (
-          <div role="status" style={{ background: 'var(--color-accent-700)', color: '#fff', padding: '7px 24px', fontSize: 13, display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
+          <div role="status" className="ic-super">
             <span>Modo superadmin · trabajando dentro de <b>{me.empresa.nombre}</b> ({me.empresa.plan})</span>
-            <button className="btn btn-secondary" style={{ color: '#fff', borderColor: 'rgba(255,255,255,.6)', padding: '3px 12px' }} onClick={exitEmpresa}>Volver al panel</button>
+            <button className="btn btn-secondary ic-super-btn" onClick={exitEmpresa}>Volver al panel</button>
           </div>
         )}
         <BannerPrueba prueba={me.empresa.prueba} admin={me.perms.usuarios} go={go} />
-        <header className="ic-head" style={{ position: 'sticky', top: 0, zIndex: 20, background: 'color-mix(in srgb,var(--color-bg) 90%,transparent)', backdropFilter: 'blur(8px)', borderBottom: '1px solid var(--color-divider)', display: 'flex', alignItems: 'center', gap: 16, padding: '11px 24px' }}>
-          <button className="btn btn-secondary btn-icon ic-menu-btn" aria-label="Abrir menú" onClick={() => setNavOpen(true)}><Icon d="M4 6h16M4 12h16M4 18h16" size={18} /></button>
-          <div className="ic-crumb" style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 13, color: mix(72) }}>
-            <span style={{ fontFamily: 'var(--font-heading)', fontWeight: 600 }}>{me.empresa.nombre}</span>
-            {['detalle', 'orden'].includes(route) && (<><span style={{ opacity: 0.5 }}>/</span><span style={{ color: 'var(--color-text)', fontFamily: 'var(--font-heading)', fontWeight: 600 }}>{crumb}</span></>)}
+        <header className="ic-head">
+          <button className="btn btn-secondary btn-icon ic-menu-btn" aria-label="Abrir menú" aria-expanded={navOpen} onClick={() => setNavOpen(true)}><Ico i={Menu} size={20} /></button>
+          <div className="ic-crumb">
+            <span className="ic-num">{me.empresa.nombre}</span>
+            {['detalle', 'orden'].includes(route) && crumb && (<><span className="ic-crumb-sep" aria-hidden="true">/</span><span className="ic-crumb-here">{crumb}</span></>)}
           </div>
-          <div className="ic-search" style={{ flex: 1, maxWidth: 420, marginLeft: 8 }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 8, background: 'var(--color-surface)', border: '1px solid var(--color-divider)', padding: '8px 11px' }}>
-              <Icon d="M21 21l-4.3-4.3M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14z" style={{ color: mix(72), flex: 'none' }} />
-              <input aria-label="Buscar" placeholder="Buscar ticket, área, equipo, norma…" value={query} onChange={(e) => setQuery(e.target.value)} onFocus={() => { if (!['plan', 'tickets'].includes(route) && (has('plan') || has('tickets'))) go(has('plan') ? 'plan' : 'tickets'); }} style={{ border: 0, background: 'transparent', outline: 'none', font: 'inherit', fontSize: 13, color: 'var(--color-text)', width: '100%', padding: '4px 0' }} />
+          <div className="ic-search">
+            <div className="ic-search-box">
+              <Ico i={Search} className="ic-mute ic-flex-none" />
+              <input aria-label="Buscar" placeholder="Buscar ticket, área, equipo, norma…" value={query} onChange={(e) => setQuery(e.target.value)} onFocus={() => { if (!['plan', 'tickets'].includes(route) && (has('plan') || has('tickets'))) go(has('plan') ? 'plan' : 'tickets'); }} />
             </div>
           </div>
-          <div style={{ flex: 1 }} />
-          {canCreate && <button className="btn btn-primary" aria-label="Nuevo Hallazgo" onClick={() => go('nuevo')}><Icon d="M12 5v14M5 12h14" sw={1.8} /><span className="t">Nuevo Hallazgo</span></button>}
+          <div className="ic-grow" />
+          {canCreate && <button className="btn btn-secondary" aria-label="Nuevo Hallazgo" onClick={() => go('nuevo')}><Ico i={Plus} /><span className="t">Nuevo Hallazgo</span></button>}
           <button className="btn btn-secondary" onClick={logout}>Salir</button>
-          <button className="btn btn-secondary btn-icon" onClick={toggleTheme} title="Cambiar tema" aria-label="Cambiar tema">
-            <Icon size={17} d={theme === 'dark' ? 'M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4' : 'M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z'} />
-          </button>
+          <button className="btn btn-secondary btn-icon" onClick={toggleTheme} title="Cambiar tema" aria-label="Cambiar tema"><Ico i={theme === 'dark' ? Sun : Moon} size={20} /></button>
         </header>
 
-        <main className="ic-scroll ic-main" style={{ flex: 1, overflowY: 'auto' }}>
-          {!permitida(route) && <NoIncluida />}
+        <main className="ic-scroll ic-main">
+          {route === 'no-existe' && <NoExiste go={go} />}
+          {route !== 'no-existe' && !permitida(route) && <NoIncluida />}
           {route === 'dashboard' && <Dashboard R={R} go={go} />}
-          {permitida(route) && (<>
-            {route === 'plan' && <Plan R={R} view={view} filter={filter} setFilter={setFilter} openTicket={openTicket} go={go} openImport={() => setImportOpen(true)} canCreate={canCreate} canImport={has('importar')} />}
+          {route !== 'no-existe' && permitida(route) && (<>
+            {route === 'plan' && <Plan R={R} view={view} filter={filter} setFilter={setFilter} openTicket={openTicket} go={go} openImport={() => setImportOpen(true)} canCreate={canCreate} canImport={has('importar')} limpiar={limpiarFiltros} />}
             {route === 'kanban' && <Kanban R={R} openTicket={openTicket} setStatus={actions.setStatus} />}
-            {route === 'tickets' && <Tickets view={view} openTicket={openTicket} />}
+            {route === 'tickets' && <Tickets view={view} total={R.length} openTicket={openTicket} limpiar={limpiarFiltros} />}
+            {falta && <NoExiste go={go} titulo="No encontramos ese hallazgo" descripcion={rutaId ? `No hay ningún hallazgo con el folio ${rutaId} en tu empresa.` : 'Todavía no hay hallazgos registrados.'} />}
             {route === 'detalle' && selR && <Detalle key={selR.id} r={selR} go={go} actions={actions} conOrden={has('orden')} />}
             {route === 'orden' && selR && <Orden r={selR} go={go} actions={actions} />}
             {route === 'nuevo' && <Nuevo go={go} onCreate={create} />}
@@ -224,15 +264,14 @@ export default function App() {
           </>)}
           {route === 'equipo' && me.perms.usuarios && <Team me={me} flash={flash} />}
           {route === 'suscripcion' && me.perms.usuarios && <Suscripcion flash={flash} />}
-          {dlg?.kind === 'reject' && <Dialog title="Rechazar validación" onCancel={() => setDlg(null)} onOk={() => { actions.doReject(dlg.id, dlg.text); setDlg(null); }} okLabel="Rechazar" okDisabled={!dlg.text?.trim()}><label className="field" style={{ fontSize: 13 }}>Motivo de rechazo de la validación<textarea className="input" autoFocus rows={3} value={dlg.text || ''} onChange={(e) => setDlg({ ...dlg, text: e.target.value })} /></label></Dialog>}
+          {dlg?.kind === 'reject' && <Dialog title="Rechazar validación" onCancel={() => setDlg(null)} onOk={() => { actions.doReject(dlg.id, dlg.text); setDlg(null); }} okLabel="Rechazar" okDisabled={!dlg.text?.trim()}>
+            <div className="field"><label htmlFor="ic-motivo">Motivo de rechazo de la validación <span className="ic-req" aria-hidden="true">*</span></label>
+              <textarea id="ic-motivo" className="input" autoFocus required aria-required="true" rows={3} value={dlg.text || ''} onChange={(e) => setDlg({ ...dlg, text: e.target.value })} /></div>
+          </Dialog>}
           {importOpen && <ImportModal nextNum={nextNum} onClose={() => setImportOpen(false)} onImport={doImport} flash={flash} />}
-          {toast && (
-            <div role="status" className="ic-screen" style={{ position: 'fixed', bottom: 24, right: 24, zIndex: 60, background: 'var(--color-accent-700)', color: '#fff', padding: '12px 18px', boxShadow: 'var(--shadow-lg)', display: 'flex', alignItems: 'center', gap: 10, fontSize: 13.5, fontFamily: 'var(--font-heading)', fontWeight: 600, maxWidth: 380 }}>
-              <Icon d="M20 6 9 17l-5-5" size={18} sw={2} style={{ flex: 'none' }} />{toast}
-            </div>
-          )}
         </main>
       </div>
+      <Toast aviso={aviso} onClose={cerrarAviso} />
     </div>
   );
 }
