@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 import sql from '@/lib/db';
 import { requireEmpresa } from '@/lib/session';
 import { planDeFila } from '@/lib/plans';
-import { getStripe, precioStripe, INTEGRACION, INTERVALOS } from '@/lib/stripe';
+import { getStripe, precioStripe, tasaIva, INTEGRACION, INTERVALOS } from '@/lib/stripe';
 export const dynamic = 'force-dynamic';
 
 const VIGENTES = ['active', 'trialing', 'past_due', 'incomplete'];
@@ -21,6 +21,7 @@ export async function POST(req) {
     let [e] = await sql`SELECT id, nombre, stripe_customer_id, suscripcion_estado FROM empresas WHERE id = ${s.empresa.id}`;
     if (VIGENTES.includes(e.suscripcion_estado)) return NextResponse.json({ error: 'La empresa ya tiene una suscripción. Usa "Administrar suscripción" para cambiarla.' }, { status: 409 });
     const price = await precioStripe(plan, b.intervalo);
+    const iva = await tasaIva();
     let customer = e.stripe_customer_id;
     if (!customer) {
       const c = await stripe.customers.create({ name: e.nombre, email: s.user.email, metadata: { empresa_id: e.id } }, { idempotencyKey: `ic360-cliente-${e.id}` });
@@ -33,6 +34,8 @@ export async function POST(req) {
       customer,
       client_reference_id: e.id,
       line_items: [{ price, quantity: 1 }],
+      // El IVA queda en la suscripción: se suma también en cada renovación y si cambia de paquete en el portal.
+      subscription_data: { default_tax_rates: [iva] },
       success_url: `${origin}/app?suscripcion=ok`,
       cancel_url: `${origin}/app?suscripcion=cancelada`,
       integration_identifier: INTEGRACION,
