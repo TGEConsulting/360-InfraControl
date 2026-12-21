@@ -20,7 +20,7 @@ export function BannerPrueba({ prueba, admin, go }) {
   );
 }
 
-// Pantalla cuando la prueba terminó y la empresa no tiene suscripción de pago.
+// Pantalla cuando la prueba terminó sin suscripción de pago, o cuando la suscripción se canceló o quedó sin pagar.
 // El servidor ya bloquea los datos (402); aquí el administrador elige paquete y los demás ven a quién acudir.
 export function PruebaVencida({ me, flash, logout }) {
   return (
@@ -33,7 +33,9 @@ export function PruebaVencida({ me, flash, logout }) {
         <button className="btn btn-secondary" onClick={logout}>Salir</button>
       </header>
       <div role="alert" style={{ background: 'var(--warn-bg)', color: 'var(--warn)', padding: '12px clamp(14px,3vw,28px)', fontSize: 14, borderBottom: '1px solid var(--color-divider)' }}>
-        Tu prueba gratis terminó el {fecha(me.empresa.prueba.vence)}. Tus datos siguen guardados.{' '}
+        {me.empresa.prueba.motivo === 'suscripcion'
+          ? 'La suscripción de tu empresa terminó (se canceló o no se pudo cobrar).'
+          : `Tu prueba gratis terminó el ${fecha(me.empresa.prueba.vence)}.`} Tus datos siguen guardados.{' '}
         {me.perms.usuarios ? 'Elige un paquete para seguir usando InfraControl 360.' : 'Pide a tu administrador que elija un paquete para seguir.'}
       </div>
       {me.perms.usuarios ? <Suscripcion flash={flash} /> : (
